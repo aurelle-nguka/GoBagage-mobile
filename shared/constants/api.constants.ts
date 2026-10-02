@@ -5,9 +5,6 @@ console.log('typeof', typeof process.env.EXPO_PUBLIC_API_URL)
 
 export const API_BASE_URL = process.env.EXPO_PUBLIC_API_URL ?? 'http://192.168.86.1:8080/api/v1';
 
-console.log('API_BASE_URL final', API_BASE_URL);
-console.log('===============================')
-
 export const API_TIMEOUT = 15_000; // 15s
 
 export const Endpoints = {
@@ -21,6 +18,7 @@ export const Endpoints = {
   AUTH_PASSWORD_RESET:  '/auth/password/reset',
 
   USERS_ME:             '/users/me',
+  USERS_ME_AVATAR:      '/users/me/avatar',
   USERS_ME_KYC:         '/users/me/kyc',
   USERS_PUBLIC:         (id: string) => `/users/${id}/public`,
 
@@ -57,4 +55,10 @@ export const Endpoints = {
   ADMIN_KYC_QUEUE:      '/admin/kyc-queue',
   ADMIN_KYC_VALIDATE:   (id: string) => `/admin/kyc/${id}`,
   ADMIN_CORRIDORS:      '/admin/corridors',
+  ADMIN_STATS:          '/admin/stats',
+
+  NOTIFICATIONS:        '/notifications',
+  NOTIFICATIONS_UNREAD: '/notifications/unread-count',
+  NOTIFICATION_READ:    (id: string | number) => `/notifications/${id}/read`,
+  NOTIFICATIONS_READ_ALL: '/notifications/read-all',
 } as const;

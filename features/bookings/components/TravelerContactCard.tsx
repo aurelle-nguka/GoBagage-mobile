@@ -1,5 +1,5 @@
 import { View, Text, TouchableOpacity, StyleSheet } from 'react-native'
-import { MessageCircle, Phone, Star } from 'lucide-react-native'
+import { MessageCircle, Phone } from 'lucide-react-native'
 import { useTranslation } from 'react-i18next'
 import { Colors, FontSize, FontWeight, Radius, Spacing } from '../../../theme'
 
@@ -27,7 +27,7 @@ export function TravelerContactCard({
   return (
     <View style={styles.card}>
       <Text style={styles.title}>
-        {t('tracking.your_traveler', 'Your Traveler')}
+        {t('tracking.your_traveler', { defaultValue: 'Votre Voyageur' })}
       </Text>
       <View style={styles.row}>
         <View style={styles.avatar}>
@@ -36,14 +36,13 @@ export function TravelerContactCard({
 
         <View style={styles.info}>
           <Text style={styles.name}>{name}</Text>
-          <View style={styles.metaRow}>
-            <Star size={12} color={Colors.warning} fill={Colors.warning} />
-            <Text style={styles.meta}>
-              {rating.toFixed(1)} · {reviewCount}{' '}
-              {t('tracking.reviews', 'reviews')}
-              {verified ? ` · ${t('profile.kyc_verified')}` : ''}
-            </Text>
-          </View>
+          <Text style={styles.meta}>
+            ⭐ {rating.toFixed(1)} · {reviewCount}{' '}
+            {t('tracking.reviews', { defaultValue: 'avis' })}{' '}
+            {verified
+              ? `· ${t('profile.kyc_verified', { defaultValue: 'Vérifié' })}`
+              : ''}
+          </Text>
         </View>
 
         <View style={styles.actions}>
@@ -87,7 +86,11 @@ const styles = StyleSheet.create({
     textTransform: 'uppercase',
     letterSpacing: 0.5,
   },
-  row: { flexDirection: 'row', alignItems: 'center', gap: Spacing[3] },
+  row: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Spacing[3],
+  },
   avatar: {
     width: 48,
     height: 48,
@@ -101,15 +104,22 @@ const styles = StyleSheet.create({
     fontWeight: FontWeight.bold,
     color: Colors.primary,
   },
-  info: { flex: 1 },
+  info: {
+    flex: 1,
+  },
   name: {
     fontSize: FontSize.md,
     fontWeight: FontWeight.bold,
     color: Colors.foreground,
   },
-  metaRow: { flexDirection: 'row', alignItems: 'center', gap: 4 },
-  meta: { fontSize: FontSize.sm, color: Colors.mutedForeground },
-  actions: { flexDirection: 'row', gap: Spacing[2] },
+  meta: {
+    fontSize: FontSize.sm,
+    color: Colors.mutedForeground,
+  },
+  actions: {
+    flexDirection: 'row',
+    gap: Spacing[2],
+  },
   chatButton: {
     width: 40,
     height: 40,

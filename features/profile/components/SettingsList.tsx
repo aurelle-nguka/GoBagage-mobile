@@ -36,7 +36,9 @@ export function SettingsList({ items }: SettingsListProps) {
             <Text
               style={[
                 styles.value,
-                item.valueColor ? { color: item.valueColor } : null,
+                item.valueColor
+                  ? { color: item.valueColor, fontWeight: '600' }
+                  : null,
               ]}
             >
               {item.value}
