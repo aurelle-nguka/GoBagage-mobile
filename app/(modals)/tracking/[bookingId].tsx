@@ -49,10 +49,7 @@ export default function TrackingPage() {
       onConfirmDelivery={async () => {
         const ok = await confirm()
         if (ok) {
-          router.replace({
-            pathname: '/(modals)/review',
-            params: { bookingId },
-          })
+          router.replace(`/(modals)/review/${bookingId}`)
         }
       }}
     />

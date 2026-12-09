@@ -66,8 +66,6 @@ export function TripRequestsScreen({
       setError('')
 
       try {
-        console.log('=== LOAD REQUESTS ===')
-        console.log('tripId:', tripId)
         const response = await apiClient.get('/bookings', {
           params: { tripId },
         })

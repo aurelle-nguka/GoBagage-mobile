@@ -433,7 +433,7 @@
       "phone_required": "收件人电话是必填项。",
       "phone_invalid": "请使用国际格式：+237650255873",
       "address_required": "收件人地址是必填项。",
-      "address_min": "地址至少需要10个字符。",
+      "address_min": "地址至少需要2个字符。",
       "declaration_required": "您必须确认声明。",
       "signature_required": "需要电子签名。",
       "other_required": "选择\"其他\"时请描述内容。",

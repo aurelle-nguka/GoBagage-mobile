@@ -17,32 +17,12 @@ export function useRegister(): UseRegisterResult {
   const [error, setError] = useState('');
 
   const submit = async (data: RegisterDto): Promise<{ phone: string } | null> => {
-
-    // ── LOG 1 : données reçues ─────────────────────────────────────────
-    console.log('=== REGISTER SUBMIT ===');
-    console.log('firstName:', JSON.stringify(data.firstName));
-    console.log('lastName:', JSON.stringify(data.lastName));
-    console.log('email:', JSON.stringify(data.email));
-    console.log('phone:', JSON.stringify(data.phone));
-    console.log('password length:', data.password?.length ?? 0);
-    console.log('roles:', JSON.stringify(data.roles));
-
-    // ── LOG 2 : validation ────────────────────────────────────────────
     const validation = registerSchema.safeParse(data);
-    console.log('validation.success:', validation.success);
     if (!validation.success) {
-      console.log('validation errors:');
-      validation.error.issues.forEach((issue, i) => {
-        console.log(`  [${i}] field=${issue.path.join('.')} message=${issue.message}`);
-      });
       const msg = getFirstZodError(validation) ?? t('common.errors.validation_error', 'Validation error');
       setError(msg);
       return null;
     }
-
-    console.log('✅ Validation OK — calling API...');
-
-    // ── LOG 3 : requête ───────────────────────────────────────────────
     console.log('payload:', JSON.stringify({ ...data, password: '***' }));
 
     setError('');

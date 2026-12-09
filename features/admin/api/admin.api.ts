@@ -20,9 +20,6 @@ export async function getAdminStats(): Promise<AdminStatsResponse> {
 }
 
 export async function getKycQueue(params: KycQueueParams = {}): Promise<KycQueuePage> {
-  console.log('=== GET KYC QUEUE ===');
-  console.log('URL: GET /admin/kyc-queue');
-  console.log('params:', JSON.stringify(params));
   
   const response = await apiClient.get<KycQueuePage>('/admin/kyc-queue', {
     params: {

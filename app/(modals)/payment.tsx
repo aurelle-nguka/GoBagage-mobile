@@ -1,15 +1,11 @@
 import { useRouter, useLocalSearchParams } from 'expo-router'
-import { useTranslation } from 'react-i18next'
 import { PaymentScreen } from '../../features/payments/screens/PaymentScreen'
-import type { PaymentProvider } from '../../features/payments/types/payment.types'
-import { calculateCommission } from '../../shared/utils/currency.utils'
 
 export default function PaymentPage() {
-  const { t } = useTranslation()
   const router = useRouter()
   const params = useLocalSearchParams<{
     bookingId: string
-    travelerId: string
+    travelerId?: string
     from?: string
     to?: string
     travelerName?: string
@@ -18,31 +14,20 @@ export default function PaymentPage() {
     weight: string
   }>()
 
-  const subtotalBase = Number(params.weight) * Number(params.pricePerKg)
-  const { total } = calculateCommission(subtotalBase)
-
   return (
     <PaymentScreen
       bookingId={params.bookingId}
-      from={params.from ?? 'Montreal'}
+      from={params.from ?? 'Montréal'}
       to={params.to ?? 'Douala'}
-      travelerName={
-        params.travelerName ?? t('payment.traveler_fallback', 'Your traveler')
-      }
+      travelerName={params.travelerName ?? 'Voyageur'}
       departureDate={params.departureDate ?? ''}
-      weightKg={Number(params.weight)}
-      pricePerKg={Number(params.pricePerKg)}
+      weightKg={Number(params.weight) || 1}
+      pricePerKg={Number(params.pricePerKg) || 10}
       onBack={() => router.back()}
-      onSuccess={(_provider: PaymentProvider) => {
+      onSuccess={() => {
         router.replace({
-          pathname: '/(modals)/payment-success',
-          params: {
-            bookingId: params.bookingId,
-            amount: String(total),
-            from: params.from ?? '',
-            to: params.to ?? '',
-            travelerName: params.travelerName ?? '',
-          },
+          pathname: '/(modals)/tracking/[bookingId]',
+          params: { bookingId: params.bookingId },
         })
       }}
     />

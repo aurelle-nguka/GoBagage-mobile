@@ -6,7 +6,7 @@ import {
   StyleSheet,
   ActivityIndicator,
 } from 'react-native'
-import { TrendingUp } from 'lucide-react-native'
+import { TrendingUp, Plane, Inbox, Wallet } from 'lucide-react-native'
 import { useFocusEffect } from 'expo-router'
 import { useTranslation } from 'react-i18next'
 import { StatCard } from './StatCard'
@@ -89,19 +89,19 @@ export function TravelerDashboard({
     <>
       <View style={styles.statsRow}>
         <StatCard
-          emoji='✈️'
+          icon={<Plane size={22} color={Colors.primary} />}
           value={loading ? '…' : String(activeTrips)}
           label={t('home.active_trips', 'Trajets Actifs')}
           backgroundColor='#e8faf0'
         />
         <StatCard
-          emoji='📩'
+          icon={<Inbox size={22} color={Colors.secondary} />}
           value={loading ? '…' : String(totalRequests)}
           label={t('home.requests', 'Demandes')}
           backgroundColor='#e8f4fd'
         />
         <StatCard
-          emoji='💰'
+          icon={<Wallet size={22} color={Colors.warning} />}
           value='—'
           label={t('home.earned', 'Gains')}
           backgroundColor='#fff8e8'
@@ -148,7 +148,7 @@ export function TravelerDashboard({
         />
       ) : trips.length === 0 ? (
         <View style={styles.emptyState}>
-          <Text style={styles.emptyEmoji}>✈️</Text>
+          <Plane size={48} color='#d1d5db' style={styles.emptyIcon} />
           <Text style={styles.emptyText}>
             {t('home.no_trips', 'Aucun trajet actif')}
           </Text>
@@ -239,7 +239,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingVertical: Spacing[8],
   },
-  emptyEmoji: { fontSize: 36, marginBottom: Spacing[2] },
+  emptyIcon: { marginBottom: Spacing[3] },
   emptyText: {
     color: Colors.mutedForeground,
     fontSize: FontSize.base,

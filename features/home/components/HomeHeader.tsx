@@ -1,5 +1,5 @@
 import { View, Text, TouchableOpacity, StyleSheet } from 'react-native'
-import { Bell, MessageSquare, Package, Plane } from 'lucide-react-native'
+import { Bell, Hand, MessageSquare, Package, Plane } from 'lucide-react-native'
 import { useTranslation } from 'react-i18next'
 import { Colors, FontSize, FontWeight, Radius, Spacing } from '../../../theme'
 
@@ -33,7 +33,10 @@ export function HomeHeader({
           <Text style={styles.greeting}>
             {t('home.welcome_back', 'Bon retour,')}
           </Text>
-          <Text style={styles.name}>{firstName} 👋</Text>
+          <View style={styles.nameRow}>
+            <Text style={styles.name}>{firstName}</Text>
+            <Hand size={20} color={Colors.white} />
+          </View>
         </View>
 
         <View style={styles.actionButtons}>
@@ -141,6 +144,11 @@ const styles = StyleSheet.create({
   greeting: {
     color: 'rgba(255,255,255,0.8)',
     fontSize: FontSize.base,
+  },
+  nameRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
   },
   name: {
     color: Colors.white,

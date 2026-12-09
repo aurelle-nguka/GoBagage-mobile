@@ -1,46 +1,49 @@
-import apiClient from "../../../shared/services/api.client";
-import type { PaymentProvider, EscrowStatus } from "../types/payment.types";
-
-export interface InitiatePaymentRequest {
-  bookingId: number;
-  provider: PaymentProvider;
-  currency?: string;
-  mobileMoneyPhone?: string;
-}
-
-export interface InitiatePaymentResponse {
-  paymentId: number;
-  stripeClientSecret: string | null;
-  amountCad: number;
-  currency: string;
-  provider: string;
-  status: string;
-}
-
-export interface PaymentDto {
-  id: number;
-  bookingId: number;
-  amountCad: number;
-  commissionCad: number;
-  travelerAmountCad: number;
-  currency: string;
-  provider: string;
-  escrowStatus: EscrowStatus;
-  providerPaymentId?: string;
-  reason?: string;
-}
+import apiClient from '../../../shared/services/api.client'
+import type {
+  InitiatePaymentRequest,
+  PaymentInitiateResponse,
+  PaymentDTO,
+  PaymentHistoryPage,
+} from '../types/payment.types'
 
 export async function initiatePayment(
   data: InitiatePaymentRequest,
-): Promise<InitiatePaymentResponse> {
-  const response = await apiClient.post<InitiatePaymentResponse>(
+): Promise<PaymentInitiateResponse> {
+  const response = await apiClient.post<PaymentInitiateResponse>(
     '/payments/initiate',
     data,
-  );
-  return response.data;
+  )
+  return response.data
 }
 
-export async function getPayment(paymentId: number): Promise<PaymentDto> {
-  const response = await apiClient.get<PaymentDto>(`/payments/${paymentId}`);
-  return response.data;
+export async function getPaymentById(paymentId: number): Promise<PaymentDTO> {
+  const response = await apiClient.get<PaymentDTO>(`/payments/${paymentId}`)
+  return response.data
+}
+
+export const getPayment = getPaymentById
+
+export async function getPaymentHistory(
+  page: number = 0,
+  size: number = 20,
+): Promise<PaymentHistoryPage> {
+  const response = await apiClient.get<PaymentHistoryPage>('/payments/history', {
+    params: { page, size },
+  })
+  return response.data
+}
+
+export async function refundPayment(
+  paymentId: number,
+  reason: string,
+  amountCad: number,
+): Promise<PaymentDTO> {
+  const response = await apiClient.post<PaymentDTO>(
+    `/payments/${paymentId}/refund`,
+    {
+      reason,
+      amountCad,
+    },
+  )
+  return response.data
 }
