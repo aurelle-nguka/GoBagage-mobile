@@ -433,7 +433,7 @@
       "phone_required": "Empfängertelefonnummer ist erforderlich.",
       "phone_invalid": "Verwenden Sie das internationale Format: +237650255873",
       "address_required": "Empfängeradresse ist erforderlich.",
-      "address_min": "Die Adresse muss mindestens 10 Zeichen lang sein.",
+      "address_min": "Die Adresse muss mindestens 2 Zeichen lang sein.",
       "declaration_required": "Sie müssen die Erklärung bestätigen.",
       "signature_required": "Elektronische Unterschrift ist erforderlich.",
       "other_required": "Bitte beschreiben Sie den Inhalt bei Auswahl von \"Sonstiges\".",

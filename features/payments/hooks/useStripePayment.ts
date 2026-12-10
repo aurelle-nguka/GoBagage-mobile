@@ -22,9 +22,6 @@ export function useStripePayment(): UseStripePaymentResult {
     setError('');
 
     try {
-      console.log('=== STRIPE PAY ===');
-      console.log('Step 1: POST /payments/initiate, bookingId:', bookingId);
-
       const response = await initiatePayment({
         bookingId: Number(bookingId),
         provider: 'STRIPE',

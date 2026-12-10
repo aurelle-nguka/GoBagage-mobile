@@ -1,35 +1,35 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import {
   View,
   Text,
-  TextInput,
   TouchableOpacity,
-  ActivityIndicator,
   StyleSheet,
   Alert,
+  ScrollView,
 } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
-import { ScrollView } from 'react-native'
 import { ArrowLeft, Lock } from 'lucide-react-native'
 import { useTranslation } from 'react-i18next'
-import { CardField, type CardFieldInput } from '@stripe/stripe-react-native'
-import type { PaymentProvider } from '../types/payment.types'
+import { CardField } from '@stripe/stripe-react-native'
+import type { PaymentProvider, PaymentDTO } from '../types/payment.types'
 import {
   calculateCommission,
   formatCAD,
 } from '../../../shared/utils/currency.utils'
-import { Colors } from '../../../theme/colors'
-import { FontSize, FontWeight, Spacing, Radius } from '../../../theme'
+import { Colors, FontSize, FontWeight, Spacing, Radius } from '../../../theme'
 import { EscrowBadge } from '../components/EscrowBadge'
 import { PaymentMethodSelector } from '../components/PaymentMethodSelector'
 import { TripSummaryCard } from '../components/TripSummaryCard'
+import { OrderSummary } from '../components/OrderSummary'
+import { MobileMoneyPhoneInput } from '../components/MobileMoneyPhoneInput'
+import { PaymentWaitingModal } from '../components/PaymentWaitingModal'
 import { PrimaryButton } from '../../../shared/components/ui/PrimaryButton'
 import { ErrorBanner } from '../../../shared/components/feedback/ErrorBanner'
+import { useInitiatePayment } from '../hooks/useInitiatePayment'
 import { useStripePayment } from '../hooks/useStripePayment'
-import { useMobileMoneyPayment } from '../hooks/useMobileMoneyPayment'
 
 interface PaymentScreenProps {
-  bookingId: string
+  bookingId: string | number
   from: string
   to: string
   travelerName: string
@@ -37,7 +37,7 @@ interface PaymentScreenProps {
   weightKg: number
   pricePerKg: number
   onBack: () => void
-  onSuccess: (provider: PaymentProvider) => void
+  onSuccess: (payment: any) => void
 }
 
 export function PaymentScreen({
@@ -52,62 +52,160 @@ export function PaymentScreen({
   onSuccess,
 }: PaymentScreenProps) {
   const { t } = useTranslation()
-  const [selectedMethod, setSelectedMethod] =
-    useState<PaymentProvider>('STRIPE')
-  const [cardComplete, setCardComplete] = useState(false)
-  const [phone, setPhone] = useState('')
-  const { loading: stripeLoading, error: stripeError, pay: payStripe } =
-    useStripePayment()
-  const mobileMoney = useMobileMoneyPayment()
+  const numericBookingId =
+    typeof bookingId === 'string' ? parseInt(bookingId, 10) : bookingId
 
-  const isMobileMoney = selectedMethod === 'ORANGE' || selectedMethod === 'MTN'
-  const loading = isMobileMoney ? mobileMoney.loading : stripeLoading
-  const error = isMobileMoney ? mobileMoney.error : stripeError
+  const [selectedMethod, setSelectedMethod] = useState<PaymentProvider>('MTN')
+  const [mobileMoneyPhone, setMobileMoneyPhone] = useState('')
+  const [isPhoneValid, setIsPhoneValid] = useState(false)
+  const [phoneError, setPhoneError] = useState<string | undefined>()
+  const [cardComplete, setCardComplete] = useState(false)
+  const [isWaitingModalVisible, setIsWaitingModalVisible] = useState(false)
+
+  // Mobile Money Hook
+  const {
+    loading: mobileLoading,
+    isPolling,
+    error: mobileError,
+    paymentData,
+    initiate,
+    checkStatusOnce,
+    stopPolling,
+    setError: setMobileError,
+  } = useInitiatePayment()
+
+  // Stripe Hook (for card payments)
+  const {
+    loading: stripeLoading,
+    error: stripeError,
+    pay: payWithStripe,
+  } = useStripePayment()
 
   const subtotalBase = weightKg * pricePerKg
   const { subtotal, commission, total } = calculateCommission(subtotalBase)
 
-  useEffect(() => {
-    mobileMoney.reset()
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [selectedMethod])
+  const isMobileMoney =
+    selectedMethod === 'MTN' ||
+    selectedMethod === 'ORANGE' ||
+    selectedMethod === 'MTN_MOMO' ||
+    selectedMethod === 'ORANGE_MONEY'
 
-  useEffect(() => {
-    if (mobileMoney.state === 'success') {
-      onSuccess(selectedMethod)
+  const handlePhoneChange = (fullE164: string, isValid: boolean) => {
+    setMobileMoneyPhone(fullE164)
+    setIsPhoneValid(isValid)
+    if (phoneError && isValid) {
+      setPhoneError(undefined)
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [mobileMoney.state])
+  }
 
   const handlePay = async () => {
-    if (selectedMethod === 'STRIPE') {
-      if (!cardComplete) {
-        Alert.alert(
-          t('payment.card_incomplete', 'Incomplete card'),
-          t('payment.card_incomplete_msg', 'Please fill in all card details.'),
+    setMobileError(null)
+
+    if (isMobileMoney) {
+      if (!mobileMoneyPhone || !isPhoneValid) {
+        setPhoneError(
+          t(
+            'payment.phone_required_msg',
+            'Veuillez entrer un numéro de téléphone valide.',
+          ),
         )
         return
       }
-      const success = await payStripe(bookingId)
-      if (success) onSuccess(selectedMethod)
-      return
-    }
 
-    if (!phone.trim()) {
+      setIsWaitingModalVisible(true)
+
+      const response = await initiate(
+        {
+          bookingId: numericBookingId,
+          provider: selectedMethod,
+          mobileMoneyPhone,
+          currency: 'CAD',
+        },
+        {
+          onSuccess: (payment: PaymentDTO) => {
+            setIsWaitingModalVisible(false)
+            Alert.alert(
+              t('payment.success', 'Paiement sécurisé !'),
+              t(
+                'payment.success_subtitle',
+                'Vos fonds sont désormais sous séquestre GoBagage. Le voyageur a été notifié.',
+              ),
+              [
+                {
+                  text: t('common.continue', 'Continuer'),
+                  onPress: () => onSuccess(payment),
+                },
+              ],
+            )
+          },
+          onFailure: (errMsg: string) => {
+            // Keep modal open or let user cancel/retry
+          },
+        },
+      )
+
+      if (!response) {
+        setIsWaitingModalVisible(false)
+      }
+    } else if (selectedMethod === 'STRIPE') {
+      if (!cardComplete) {
+        Alert.alert(
+          t('payment.card_incomplete', 'Carte incomplète'),
+          t(
+            'payment.card_incomplete_msg',
+            'Veuillez renseigner tous les détails de votre carte bancaire.',
+          ),
+        )
+        return
+      }
+
+      const success = await payWithStripe(String(bookingId))
+      if (success) {
+        Alert.alert(
+          t('payment.success', 'Paiement sécurisé !'),
+          t('payment.success_subtitle', 'Vos fonds sont sous séquestre GoBagage.'),
+          [
+            {
+              text: t('common.continue', 'Continuer'),
+              onPress: () => onSuccess({ provider: 'STRIPE' }),
+            },
+          ],
+        )
+      }
+    } else if (selectedMethod === 'INTERAC') {
       Alert.alert(
-        t('payment.phone_required', 'Phone number required'),
+        'Interac e-Transfer',
         t(
-          'payment.phone_required_msg',
-          'Please enter the mobile money phone number.',
+          'payment.notify_note',
+          'Les instructions de virement e-Transfer vous seront transmises par e-mail.',
         ),
       )
-      return
     }
-    await mobileMoney.pay(bookingId, selectedMethod, phone.trim())
   }
 
+  const handleCancelWaiting = () => {
+    stopPolling()
+    setIsWaitingModalVisible(false)
+  }
+
+  const handleCheckStatus = async () => {
+    const payment = await checkStatusOnce()
+    if (payment?.escrowStatus === 'HELD') {
+      setIsWaitingModalVisible(false)
+      Alert.alert(
+        t('payment.success', 'Paiement confirmé !'),
+        t('payment.success_subtitle', 'Vos fonds sont sécurisés sous séquestre.'),
+        [{ text: t('common.continue', 'Continuer'), onPress: () => onSuccess(payment) }],
+      )
+    }
+  }
+
+  const currentError = mobileError || stripeError
+  const isLoading = mobileLoading || stripeLoading
+
   return (
-    <SafeAreaView style={styles.container}>
+    <SafeAreaView style={styles.container} edges={['top']}>
+      {/* Header */}
       <View style={styles.header}>
         <TouchableOpacity
           onPress={onBack}
@@ -116,10 +214,14 @@ export function PaymentScreen({
           <ArrowLeft size={22} color={Colors.foreground} />
         </TouchableOpacity>
         <View>
-          <Text style={styles.headerTitle}>{t('payment.title')}</Text>
+          <Text style={styles.headerTitle}>
+            {t('payment.title', 'Paiement sécurisé')}
+          </Text>
           <View style={styles.sslRow}>
-            <Lock size={11} color={Colors.primary} />
-            <Text style={styles.sslText}>{t('payment.ssl')}</Text>
+            <Lock size={12} color={Colors.primary} />
+            <Text style={styles.sslText}>
+              {t('payment.ssl', 'Séquestre garanti GoBagage')}
+            </Text>
           </View>
         </View>
       </View>
@@ -129,6 +231,7 @@ export function PaymentScreen({
         contentContainerStyle={styles.scrollContent}
         showsVerticalScrollIndicator={false}
       >
+        {/* Trip & Price Summary */}
         <TripSummaryCard
           from={from}
           to={to}
@@ -141,17 +244,39 @@ export function PaymentScreen({
           total={total}
         />
 
+        {/* Escrow Guarantee Banner */}
         <EscrowBadge />
 
-        <Text style={styles.sectionTitle}>{t('payment.method')}</Text>
+        {/* Payment Method Selector */}
+        <Text style={styles.sectionTitle}>
+          {t('payment.method', 'Moyen de paiement')}
+        </Text>
         <PaymentMethodSelector
           selected={selectedMethod}
-          onSelect={setSelectedMethod}
+          onSelect={(method) => {
+            setSelectedMethod(method)
+            setMobileError(null)
+          }}
         />
 
+        {/* Mobile Money Phone Input */}
+        {isMobileMoney && (
+          <View style={styles.momoCard}>
+            <MobileMoneyPhoneInput
+              provider={selectedMethod}
+              value={mobileMoneyPhone}
+              onChange={handlePhoneChange}
+              error={phoneError}
+            />
+          </View>
+        )}
+
+        {/* Stripe Card Field */}
         {selectedMethod === 'STRIPE' && (
           <View style={styles.cardSection}>
-            <Text style={styles.cardLabel}>{t('payment.card_details')}</Text>
+            <Text style={styles.cardLabel}>
+              {t('payment.card_details', 'Informations de la carte')}
+            </Text>
             <CardField
               postalCodeEnabled={false}
               placeholders={{ number: '4242 4242 4242 4242' }}
@@ -165,7 +290,7 @@ export function PaymentScreen({
                 fontSize: 16,
               }}
               style={styles.cardField}
-              onCardChange={(cardDetails: CardFieldInput.Details) => {
+              onCardChange={(cardDetails) => {
                 setCardComplete(cardDetails.complete)
               }}
             />
@@ -173,7 +298,7 @@ export function PaymentScreen({
               <Text style={styles.cardHint}>
                 {t(
                   'payment.card_hint',
-                  'Enter your card number, expiry date and CVV',
+                  'Numéro de carte, date d’expiration et cryptogramme (CVC)',
                 )}
               </Text>
             )}
@@ -182,96 +307,55 @@ export function PaymentScreen({
               <Text style={styles.securityText}>
                 {t(
                   'payment.security_text',
-                  'Your card details are encrypted by Stripe and never stored on our servers.',
+                  'Vos coordonnées bancaires sont chiffrées de bout en bout par Stripe.',
                 )}
               </Text>
             </View>
-            <Text style={styles.testHint}>{t('payment.test_card')}</Text>
           </View>
         )}
 
-        {isMobileMoney && (
-          <View style={styles.cardSection}>
-            <View style={styles.momoInfo}>
-              <Text style={styles.momoText}>
-                {t(
-                  'payment.momo_info',
-                  'After confirming, you will receive a prompt on your mobile money phone to authorize the payment.',
-                )}
-              </Text>
-            </View>
-            <Text style={styles.cardLabel}>
-              {t('payment.mobile_money_phone_label', 'Mobile money phone number')}
-            </Text>
-            <TextInput
-              value={phone}
-              onChangeText={setPhone}
-              placeholder={t(
-                'payment.mobile_money_phone_placeholder',
-                '+237 6XX XXX XXX',
-              )}
-              placeholderTextColor='#9ca3af'
-              keyboardType='phone-pad'
-              editable={mobileMoney.state !== 'awaiting_confirmation'}
-              style={styles.phoneInput}
-            />
-          </View>
-        )}
-
-        {mobileMoney.state === 'awaiting_confirmation' && (
-          <View style={styles.waitingBox}>
-            <ActivityIndicator size='small' color={Colors.primary} />
-            <Text style={styles.waitingTitle}>
-              {t('payment.mobile_money_waiting_title', 'Check your phone')}
-            </Text>
-            <Text style={styles.waitingText}>
-              {t(
-                'payment.mobile_money_waiting_text',
-                'Approve the payment request sent to your phone to continue.',
-              )}
+        {/* Interac notice */}
+        {selectedMethod === 'INTERAC' && (
+          <View style={styles.interacBox}>
+            <Text style={styles.interacText}>
+              🍁 Virement Interac e-Transfer depuis votre application bancaire
+              canadienne (RBC, Desjardins, TD, BMO, Scotiabank).
             </Text>
           </View>
         )}
 
-        {mobileMoney.state === 'timeout' && (
-          <View style={styles.waitingBox}>
-            <Text style={styles.waitingTitle}>
-              {t('payment.mobile_money_timeout_title', 'Still waiting')}
-            </Text>
-            <Text style={styles.waitingText}>
-              {t(
-                'payment.mobile_money_timeout_text',
-                "We haven't received a confirmation yet. You can check again, or come back later — we'll notify you once it's confirmed.",
-              )}
-            </Text>
-            <TouchableOpacity
-              onPress={mobileMoney.checkStatus}
-              style={styles.checkAgainButton}
-              disabled={mobileMoney.loading}
-            >
-              <Text style={styles.checkAgainText}>
-                {mobileMoney.loading
-                  ? t('payment.processing')
-                  : t('payment.check_again', 'Check again')}
-              </Text>
-            </TouchableOpacity>
-          </View>
-        )}
+        {/* Error Display */}
+        {currentError ? <ErrorBanner message={currentError} /> : null}
 
-        {error ? <ErrorBanner message={error} /> : null}
+        {/* Pay Button */}
+        <PrimaryButton
+          label={t('payment.pay', 'Payer {{amount}}', {
+            amount: formatCAD(total),
+          })}
+          loadingLabel={t('payment.processing', 'Initialisation du paiement...')}
+          loading={isLoading}
+          onPress={handlePay}
+          style={styles.payButton}
+        />
 
-        {mobileMoney.state !== 'awaiting_confirmation' && (
-          <PrimaryButton
-            label={t('payment.pay', { amount: formatCAD(total) })}
-            loadingLabel={t('payment.processing')}
-            loading={loading}
-            onPress={handlePay}
-            style={styles.payButton}
-          />
-        )}
-
-        <Text style={styles.footerText}>{t('payment.footer')}</Text>
+        <Text style={styles.footerText}>
+          {t(
+            'payment.footer',
+            'Protection Acheteur GoBagage · Fonds bloqués jusqu’à réception du colis',
+          )}
+        </Text>
       </ScrollView>
+
+      {/* Mobile Money USSD Waiting Modal */}
+      <PaymentWaitingModal
+        visible={isWaitingModalVisible}
+        provider={selectedMethod}
+        phone={mobileMoneyPhone}
+        amountCad={total}
+        onCancel={handleCancelWaiting}
+        onCheckStatus={handleCheckStatus}
+        isChecking={isPolling || mobileLoading}
+      />
     </SafeAreaView>
   )
 }
@@ -283,28 +367,29 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: Spacing[3],
     backgroundColor: Colors.white,
-    paddingHorizontal: Spacing[5],
-    paddingTop: Spacing[4],
-    paddingBottom: Spacing[4],
+    paddingHorizontal: Spacing[4],
+    paddingVertical: Spacing[3],
+    borderBottomWidth: 1,
+    borderBottomColor: '#f3f4f6',
     shadowColor: '#000',
-    shadowOpacity: 0.06,
+    shadowOpacity: 0.04,
     shadowRadius: 2,
     shadowOffset: { width: 0, height: 1 },
     elevation: 2,
   },
   headerTitle: {
-    fontSize: FontSize.xl,
+    fontSize: FontSize.lg,
     fontWeight: FontWeight.bold,
     color: Colors.foreground,
   },
   sslRow: { flexDirection: 'row', alignItems: 'center', gap: 4 },
   sslText: {
-    fontSize: FontSize.sm,
+    fontSize: FontSize.xs,
     color: Colors.primary,
     fontWeight: FontWeight.medium,
   },
   scroll: { flex: 1 },
-  scrollContent: { paddingHorizontal: Spacing[5], paddingVertical: Spacing[5] },
+  scrollContent: { paddingHorizontal: Spacing[4], paddingVertical: Spacing[4] },
   sectionTitle: {
     fontSize: FontSize.sm,
     fontWeight: FontWeight.bold,
@@ -313,11 +398,26 @@ const styles = StyleSheet.create({
     textTransform: 'uppercase',
     letterSpacing: 0.5,
   },
+  momoCard: {
+    backgroundColor: Colors.white,
+    borderRadius: Radius['2xl'],
+    padding: Spacing[4],
+    marginBottom: Spacing[4],
+    borderWidth: 1,
+    borderColor: '#f3f4f6',
+    shadowColor: '#000',
+    shadowOpacity: 0.04,
+    shadowRadius: 6,
+    shadowOffset: { width: 0, height: 2 },
+    elevation: 1,
+  },
   cardSection: {
     backgroundColor: Colors.white,
     borderRadius: Radius['2xl'],
     padding: Spacing[4],
     marginBottom: Spacing[4],
+    borderWidth: 1,
+    borderColor: '#f3f4f6',
     shadowColor: '#000',
     shadowOpacity: 0.05,
     shadowRadius: 8,
@@ -325,14 +425,21 @@ const styles = StyleSheet.create({
     elevation: 1,
   },
   cardLabel: {
-    fontSize: FontSize.base,
+    fontSize: FontSize.sm,
     fontWeight: FontWeight.semibold,
     color: Colors.foreground,
     marginBottom: Spacing[2],
-    marginTop: Spacing[4],
   },
-  cardField: { width: '100%', height: 52, borderRadius: Radius.xl },
-  cardHint: { fontSize: FontSize.sm, color: '#9ca3af', marginTop: Spacing[2] },
+  cardField: {
+    width: '100%',
+    height: 52,
+    borderRadius: Radius.xl,
+  },
+  cardHint: {
+    fontSize: FontSize.xs,
+    color: '#9ca3af',
+    marginTop: Spacing[2],
+  },
   securityRow: {
     flexDirection: 'row',
     alignItems: 'flex-start',
@@ -344,81 +451,37 @@ const styles = StyleSheet.create({
   },
   securityText: {
     flex: 1,
-    fontSize: FontSize.sm,
+    fontSize: FontSize.xs,
     color: '#9ca3af',
-    lineHeight: FontSize.sm * 1.5,
+    lineHeight: FontSize.xs * 1.5,
   },
-  testHint: {
-    fontSize: FontSize.sm,
-    color: Colors.primary,
-    marginTop: Spacing[2],
-    textAlign: 'center',
-    fontWeight: FontWeight.medium,
-  },
-  momoInfo: {
-    backgroundColor: '#e8faf0',
+  interacBox: {
+    backgroundColor: '#fffbeb',
     borderRadius: Radius.xl,
     padding: Spacing[4],
-  },
-  momoText: {
-    fontSize: FontSize.base,
-    color: Colors.foreground,
-    lineHeight: FontSize.base * 1.5,
-  },
-  phoneInput: {
-    backgroundColor: Colors.inputBackground,
-    borderRadius: Radius.xl,
-    borderWidth: 1.5,
-    borderColor: Colors.transparent,
-    paddingHorizontal: Spacing[4],
-    paddingVertical: Spacing[3],
-    fontSize: FontSize.md,
-    color: Colors.foreground,
-  },
-  waitingBox: {
-    alignItems: 'center',
-    backgroundColor: Colors.white,
-    borderRadius: Radius['2xl'],
-    padding: Spacing[5],
     marginBottom: Spacing[4],
-    gap: Spacing[2],
+    borderWidth: 1,
+    borderColor: '#fef3c7',
   },
-  waitingTitle: {
-    fontSize: FontSize.base,
-    fontWeight: FontWeight.bold,
-    color: Colors.foreground,
-  },
-  waitingText: {
+  interacText: {
     fontSize: FontSize.sm,
-    color: Colors.mutedForeground,
-    textAlign: 'center',
+    color: '#92400e',
     lineHeight: FontSize.sm * 1.5,
   },
-  checkAgainButton: {
-    marginTop: Spacing[2],
-    paddingHorizontal: Spacing[5],
-    paddingVertical: Spacing[3],
-    borderRadius: Radius.xl,
-    backgroundColor: Colors.primary,
-  },
-  checkAgainText: {
-    color: Colors.white,
-    fontWeight: FontWeight.semibold,
-    fontSize: FontSize.base,
-  },
   payButton: {
-    marginBottom: Spacing[4],
-    marginTop: Spacing[4],
+    marginBottom: Spacing[3],
+    marginTop: Spacing[2],
     shadowColor: Colors.primary,
-    shadowOpacity: 0.35,
-    shadowRadius: 20,
+    shadowOpacity: 0.25,
+    shadowRadius: 12,
     shadowOffset: { width: 0, height: 4 },
-    elevation: 4,
+    elevation: 3,
   },
   footerText: {
     textAlign: 'center',
-    fontSize: FontSize.sm,
+    fontSize: FontSize.xs,
     color: '#9ca3af',
     marginBottom: Spacing[6],
+    paddingHorizontal: Spacing[2],
   },
 })

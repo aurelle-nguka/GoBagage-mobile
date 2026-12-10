@@ -1,6 +1,3 @@
-console.log('=== Go BAGAGE API CONFIG ===');
-console.log('process.env.EXPO_PUBLIC_API_URL:', process.env.EXPO_PUBLIC_API_URL )
-console.log('typeof', typeof process.env.EXPO_PUBLIC_API_URL)
 
 
 export const API_BASE_URL = process.env.EXPO_PUBLIC_API_URL ?? 'http://192.168.86.1:8080/api/v1';

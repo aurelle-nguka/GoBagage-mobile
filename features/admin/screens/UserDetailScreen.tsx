@@ -377,7 +377,7 @@ const styles = StyleSheet.create({
     borderWidth: 1.5,
     borderColor: '#fed7d7',
     borderRadius: Radius.xl,
-    padding: Spacing[3.5],
+    padding: 14,
   },
   suspendIconWrap: {
     width: 38,

@@ -1,5 +1,5 @@
 import { TouchableOpacity, View, Text, StyleSheet } from 'react-native'
-import { Package, ArrowRight } from 'lucide-react-native'
+import { Package, ArrowRight, Calendar, Weight } from 'lucide-react-native'
 import { useTranslation } from 'react-i18next'
 import { Colors, FontSize, FontWeight, Spacing, Radius } from '../../../theme'
 import { RouteLabel } from '../../../shared/components/ui/RouteLabel'
@@ -74,8 +74,14 @@ export function RecentParcelCard({
       </View>
 
       <View style={styles.metaRow}>
-        <Text style={styles.metaText}>📅 {date}</Text>
-        <Text style={styles.metaText}>⚖️ {weight}</Text>
+        <View style={styles.metaItem}>
+          <Calendar size={13} color={Colors.mutedForeground} />
+          <Text style={styles.metaText}>{date}</Text>
+        </View>
+        <View style={styles.metaItem}>
+          <Weight size={13} color={Colors.mutedForeground} />
+          <Text style={styles.metaText}>{weight}</Text>
+        </View>
         <ArrowRight size={14} color='#9ca3af' style={styles.chevron} />
       </View>
     </TouchableOpacity>
@@ -132,6 +138,11 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: Spacing[4],
+  },
+  metaItem: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
   },
   metaText: {
     fontSize: FontSize.sm,

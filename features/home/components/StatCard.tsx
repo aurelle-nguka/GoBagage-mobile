@@ -2,7 +2,7 @@ import { View, Text, StyleSheet } from 'react-native'
 import { FontSize, FontWeight, Radius, Spacing } from '../../../theme'
 
 interface StatCardProps {
-  icon: React.ReactNode
+  icon?: React.ReactNode
   value: string
   label: string
   suffix?: string
@@ -18,7 +18,7 @@ export function StatCard({
 }: StatCardProps) {
   return (
     <View style={[styles.card, { backgroundColor }]}>
-      <View style={styles.iconWrapper}>{icon}</View>
+      {icon ? <View style={styles.iconWrapper}>{icon}</View> : null}
       <Text style={styles.value}>
         {value}
         {suffix ? <Text style={styles.suffix}> {suffix}</Text> : null}

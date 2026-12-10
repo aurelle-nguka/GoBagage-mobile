@@ -433,7 +433,7 @@
       "phone_required": "Le numéro de téléphone du destinataire est obligatoire.",
       "phone_invalid": "Utilisez le format international : +237650255873",
       "address_required": "L'adresse du destinataire est obligatoire.",
-      "address_min": "L'adresse doit contenir au moins 10 caractères.",
+      "address_min": "L'adresse doit contenir au moins 2 caractères.",
       "declaration_required": "Vous devez confirmer la déclaration.",
       "signature_required": "La signature électronique est obligatoire.",
       "other_required": "Veuillez décrire le contenu lors de la sélection de \"Autre\".",

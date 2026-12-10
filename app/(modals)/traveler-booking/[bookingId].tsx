@@ -24,7 +24,6 @@ export default function TravelerBookingPage() {
     setLoading(true)
     try {
       const data = await getBooking(bookingId)
-      console.log('=== BOOKING DETAIL ===', JSON.stringify(data))
       setBooking(data)
     } catch (err: any) {
       setError(

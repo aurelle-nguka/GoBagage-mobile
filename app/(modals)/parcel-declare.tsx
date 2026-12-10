@@ -33,7 +33,7 @@ export default function ParcelDeclarePage() {
       }}
       currentUserFullName={fullName}
       onBack={() => router.back()}
-      onSuccess={(bookingId) => {
+      onSuccess={(bookingId, weightKg) => {
         router.push({
           pathname: '/(modals)/payment',
           params: {
@@ -44,7 +44,7 @@ export default function ParcelDeclarePage() {
             travelerName: params.name,
             departureDate: params.departureDate,
             pricePerKg: params.pricePerKg,
-            weight: params.availableKg,
+            weight: String(weightKg),
           },
         })
       }}

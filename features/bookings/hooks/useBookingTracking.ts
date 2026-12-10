@@ -64,8 +64,6 @@ export function useBookingTracking(bookingId: string): UseBookingTrackingResult 
     setError('');
     try {
       const booking = await getBooking(bookingId);
-      console.log('=== BOOKING DETAIL ===');
-      console.log(JSON.stringify(booking));
       setData(mapBookingToTracking(booking));
     } catch (err: any) {
       setError(err?.response?.data?.message ?? t('tracking.errors.load_failed', 'Failed to load tracking.'));

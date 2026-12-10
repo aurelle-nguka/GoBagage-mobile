@@ -18,9 +18,7 @@ export function useSubmitReview(): UseSubmitReviewResult {
     setLoading(true);
     setError('');
     try {
-      console.log('=== SUBMIT REVIEW ===', JSON.stringify(data));
       await submitReview(data);
-      console.log('Review submitted');
       return true;
     } catch (err) {
       console.log('Review error:', err);

@@ -33,7 +33,7 @@ interface DeclareParcelScreenProps {
   traveler: SelectedTravelerInfo
   currentUserFullName: string
   onBack: () => void
-  onSuccess: (bookingId: string) => void
+  onSuccess: (bookingId: string, weightKg: number) => void
 }
 
 interface FieldErrors {
@@ -117,10 +117,10 @@ export function DeclareParcelScreen({
         'parcel.errors.address_required',
         'Recipient address is required.',
       )
-    else if (recipientAddress.trim().length < 10)
+    else if (recipientAddress.trim().length < 2)
       errors.recipientAddress = t(
         'parcel.errors.address_min',
-        'Address must be at least 10 characters.',
+        'Address must be at least 2 characters.',
       )
 
     if (!declared)
@@ -161,7 +161,7 @@ export function DeclareParcelScreen({
       requestedKg: Number(weight),
     })
 
-    if (booking) onSuccess(booking.id)
+    if (booking) onSuccess(booking.id, Number(weight))
   }
 
   return (

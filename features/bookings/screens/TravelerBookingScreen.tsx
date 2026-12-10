@@ -7,6 +7,7 @@ import {
 } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { ArrowLeft, MessageCircle } from 'lucide-react-native'
+import { useTranslation } from 'react-i18next'
 import { Colors, FontSize, FontWeight, Spacing, Radius } from '../../../theme'
 import { TrackingTimeline } from '../components/TrackingTimeline'
 import { PackageDetailsCard } from '../components/PackageDetailsCard'
@@ -35,34 +36,6 @@ interface TravelerBookingScreenProps {
   onMarkDelivered: () => void
 }
 
-const TIMELINE_STEPS = [
-  {
-    status: 'ACCEPTED' as BookingStatus,
-    label: 'Booking confirmed',
-    sublabel: 'You accepted this request',
-  },
-  {
-    status: 'PICKED_UP' as BookingStatus,
-    label: 'Package picked up',
-    sublabel: 'Confirm once you have the parcel',
-  },
-  {
-    status: 'IN_TRANSIT' as BookingStatus,
-    label: 'In transit',
-    sublabel: 'During your flight',
-  },
-  {
-    status: 'DELIVERED' as BookingStatus,
-    label: 'Delivered to recipient',
-    sublabel: 'Confirm once handed over',
-  },
-  {
-    status: 'CONFIRMED' as BookingStatus,
-    label: 'Payment released',
-    sublabel: 'After sender confirmation',
-  },
-]
-
 export function TravelerBookingScreen({
   from,
   to,
@@ -75,6 +48,36 @@ export function TravelerBookingScreen({
   onMarkPickedUp,
   onMarkDelivered,
 }: TravelerBookingScreenProps) {
+  const { t } = useTranslation()
+
+  const timelineSteps = [
+    {
+      status: 'ACCEPTED' as BookingStatus,
+      label: t('tracking.step_accepted', 'Booking confirmed'),
+      sublabel: t('booking.step_confirmed_sub', 'You accepted this request'),
+    },
+    {
+      status: 'PICKED_UP' as BookingStatus,
+      label: t('tracking.step_picked_up', 'Package picked up'),
+      sublabel: t('booking.step_pickup_sub', 'Confirm once you have the parcel'),
+    },
+    {
+      status: 'IN_TRANSIT' as BookingStatus,
+      label: t('tracking.step_in_transit', 'In transit'),
+      sublabel: t('booking.step_transit_sub', 'During your flight'),
+    },
+    {
+      status: 'DELIVERED' as BookingStatus,
+      label: t('tracking.step_delivered', 'Delivered to recipient'),
+      sublabel: t('booking.step_delivered_sub', 'Confirm once handed over'),
+    },
+    {
+      status: 'CONFIRMED' as BookingStatus,
+      label: t('tracking.step_confirmed', 'Payment released'),
+      sublabel: t('booking.step_released_sub', 'After sender confirmation'),
+    },
+  ]
+
   return (
     <SafeAreaView style={styles.container} edges={['top']}>
       <View style={styles.header}>
@@ -85,7 +88,9 @@ export function TravelerBookingScreen({
           <ArrowLeft size={22} color={Colors.foreground} />
         </TouchableOpacity>
         <View style={styles.headerTextBlock}>
-          <Text style={styles.headerTitle}>Booking Details</Text>
+          <Text style={styles.headerTitle}>
+            {t('booking.title', 'Booking Details')}
+          </Text>
           <RouteLabel
             from={from}
             to={to}
@@ -113,10 +118,12 @@ export function TravelerBookingScreen({
           <View style={styles.senderAvatar}>
             <Text style={styles.senderAvatarText}>{sender.initials}</Text>
           </View>
-          <Text style={styles.senderText}>Sender: {sender.name}</Text>
+          <Text style={styles.senderText}>
+            {t('booking.sender_label', 'Sender')}: {sender.name}
+          </Text>
         </View>
 
-        <TrackingTimeline steps={TIMELINE_STEPS} currentStatus={status} />
+        <TrackingTimeline steps={timelineSteps} currentStatus={status} />
 
         <PackageDetailsCard
           description={parcel.description}

@@ -404,7 +404,7 @@
       "phone_required": "Recipient phone is required.",
       "phone_invalid": "Use international format: +237650255873",
       "address_required": "Recipient address is required.",
-      "address_min": "Address must be at least 10 characters.",
+      "address_min": "Address must be at least 2 characters.",
       "declaration_required": "You must confirm the declaration.",
       "signature_required": "Electronic signature is required.",
       "other_required": "Please describe the content when selecting \"Other\".",

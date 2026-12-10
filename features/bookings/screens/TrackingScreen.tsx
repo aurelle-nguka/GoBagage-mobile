@@ -22,6 +22,7 @@ interface TrackingScreenProps {
   to: string
   departureDate: string
   status: BookingStatus
+  paymentStatus?: any
   progressPercent: number
   parcel: {
     description: string
@@ -40,6 +41,7 @@ interface TrackingScreenProps {
   onChat: () => void
   onCall: () => void
   onConfirmDelivery: () => void
+  onReportProblem?: () => void
 }
 
 export function TrackingScreen({

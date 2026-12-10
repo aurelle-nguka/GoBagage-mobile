@@ -180,6 +180,6 @@ export const notificationService = {
   },
 
   async markAllAsRead(): Promise<void> {
-    await apiClient.post('/notifications/read-all')
+    await apiClient.patch('/notifications/read-all')
   },
 }
