@@ -69,22 +69,10 @@ export function TripRequestsScreen({
         const response = await apiClient.get('/bookings', {
           params: { tripId },
         })
-        console.log('status:', response.status)
-        console.log('data:', JSON.stringify(response.data))
 
         const raw = Array.isArray(response.data)
           ? response.data
           : (response.data?.content ?? [])
-
-        console.log('premier booking:', JSON.stringify(raw[0]))
-        console.log(
-          'tous les bookings:',
-          raw.map((b: any) => ({
-            id: b.id,
-            status: b.status,
-            tripId: b.tripId,
-          })),
-        )
 
         const mapped: RequestListItem[] = raw.map((booking: any) => {
           const sender = booking.sender
@@ -109,11 +97,6 @@ export function TripRequestsScreen({
 
         setRequests(mapped)
       } catch (err: any) {
-        console.log(
-          '❌ Error:',
-          err?.response?.status,
-          JSON.stringify(err?.response?.data),
-        )
         setError(
           err?.response?.data?.message ??
             t('trip.errors.load_requests_failed', 'Failed to load booking requests.'),

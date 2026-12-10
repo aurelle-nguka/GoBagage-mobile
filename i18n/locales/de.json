@@ -295,33 +295,28 @@
     "check_again": "Erneut prüfen"
   },
   "tracking": {
-    "title": "Live-Tracking",
+    "title": "Live-Verfolgung",
     "live": "Live",
-    "in_transit": "Unterwegs — {{percent}}% abgeschlossen",
-    "step_confirmed": "Buchung bestätigt",
-    "step_confirmed_sub": "Buchung akzeptiert",
-    "step_pickup": "Paket abgeholt",
-    "step_pickup_sub": "Flughafen Montreal",
-    "step_transit": "Unterwegs",
-    "step_transit_sub": "Derzeit im Flug",
-    "step_delivered": "An Empfänger geliefert",
-    "step_delivered_sub": "Ankunft ausstehend",
-    "step_released": "Zahlung freigegeben",
-    "step_released_sub": "Nach Lieferbestätigung",
-    "confirm_delivery": "Lieferung bestätigen",
-    "confirm_delivery_pending": "Lieferung bestätigen (verfügbar bei Ankunft)",
+    "complete": "abgeschlossen",
+    "shipment_status": "Sendungsstatus",
     "package_details": "Paketdetails",
+    "category": "Kategorie",
     "recipient": "Empfänger",
-    "shipment_status": "Versandstatus",
     "your_traveler": "Ihr Reisender",
     "reviews": "Bewertungen",
-    "errors": {
-      "load_failed": "Sendungsverfolgung konnte nicht geladen werden.",
-      "confirm_failed": "Lieferung konnte nicht bestätigt werden."
-    },
-    "step_pending_release": "Zahlung wartet auf Freigabe",
-    "step_pending_release_sub": "Wird dem Reisenden innerhalb von 24h freigegeben",
-    "payment_held_notice": "Die Zahlung wird sicher verwahrt und innerhalb von 24h an den Reisenden freigegeben. Du kannst während dieser Zeit weiterhin ein Problem melden."
+    "confirm_delivery": "✅ Empfang bestätigen",
+    "confirm_delivery_pending": "⏳ Empfang bestätigen (bei Ankunft verfügbar)",
+    "not_found": "Buchung nicht gefunden.",
+    "step_accepted": "Buchung bestätigt",
+    "step_accepted_sub": "Anfrage angenommen",
+    "step_picked_up": "Paket abgeholt",
+    "step_picked_up_sub": "An Reisenden übergeben",
+    "step_in_transit": "Unterwegs",
+    "step_in_transit_sub": "Während der Reise",
+    "step_delivered": "An Empfänger zugestellt",
+    "step_delivered_sub": "Persönlich übergeben",
+    "step_confirmed": "Zahlung freigegeben",
+    "step_confirmed_sub": "Nach Lieferbestätigung"
   },
   "profile": {
     "title": "Profil",
@@ -752,123 +747,38 @@
   },
   "notifications": {
     "title": "Benachrichtigungen",
-    "empty": "Noch keine Benachrichtigungen",
-    "types": {
-      "NEW_USER_REGISTERED": {
-        "title": "Neuer Benutzer registriert",
-        "body": "{{name}} ({{email}}) hat gerade ein Konto erstellt."
-      },
-      "KYC_SUBMITTED": {
-        "title": "KYC-Dokument eingereicht",
-        "body": "{{name}} hat ein Dokument ({{docType}}) zur Überprüfung eingereicht."
-      },
-      "DISPUTE_OPENED": {
-        "title": "Neuer Streitfall eröffnet",
-        "body": "Streitfall #{{disputeId}} für Buchung #{{bookingId}} eröffnet. Grund: {{reason}}"
-      },
-      "DISPUTE": {
-        "title": "Streitfall eröffnet",
-        "body": "Für Buchung #{{bookingId}} wurde ein Streitfall eröffnet."
-      },
-      "REPORT_FILED": {
-        "title": "Neuer Bericht eingereicht",
-        "body": "Bericht #{{reportId}} eingereicht ({{targetType}}). Grund: {{reason}}"
-      },
-      "KYC_APPROVED": {
-        "title": "KYC genehmigt",
-        "body": "Ihre Identitätsprüfung wurde erfolgreich genehmigt!"
-      },
-      "KYC_REJECTED": {
-        "title": "KYC abgelehnt",
-        "body": "Ihr Dokument wurde abgelehnt: {{reason}}"
-      },
-      "BOOKING_CREATED": {
-        "title": "Buchung erstellt",
-        "body": "Buchung #{{bookingId}} erstellt."
-      },
-      "BOOKING_ACCEPTED": {
-        "title": "Buchung akzeptiert",
-        "body": "Ihre Buchung #{{bookingId}} wurde vom Reisenden akzeptiert."
-      },
-      "BOOKING_REJECTED": {
-        "title": "Buchung abgelehnt",
-        "body": "Ihre Buchung #{{bookingId}} wurde abgelehnt: {{reason}}"
-      },
-      "BOOKING_CONFIRMED": {
-        "title": "Buchung bestätigt",
-        "body": "Ihre Buchung #{{bookingId}} ist bestätigt."
-      },
-      "BOOKING_CANCELLED": {
-        "title": "Buchung storniert",
-        "body": "Buchung #{{bookingId}} wurde storniert."
-      },
-      "PARCEL_PICKED_UP": {
-        "title": "Paket abgeholt",
-        "body": "Ihr Paket wurde vom Reisenden abgeholt."
-      },
-      "PARCEL_IN_TRANSIT": {
-        "title": "Paket unterwegs",
-        "body": "Ihr Paket ist auf dem Weg."
-      },
-      "PARCEL_DELIVERED": {
-        "title": "Paket zugestellt",
-        "body": "Ihr Paket wurde erfolgreich zugestellt!"
-      },
-      "PAYMENT_RELEASED": {
-        "title": "Zahlung freigegeben",
-        "body": "Die Zahlung wurde auf Ihr Konto überwiesen."
-      },
-      "PAYMENT_REFUNDED": {
-        "title": "Zahlung erstattet",
-        "body": "Die Rückerstattung wurde veranlasst."
-      },
-      "NEW_MESSAGE": {
-        "title": "Neue Nachricht",
-        "body": "Sie haben eine neue Nachricht von {{senderName}} erhalten."
-      },
-      "NEW_BOOKING_REQUEST": {
-        "title": "Neue Buchungsanfrage",
-        "body": "Sie haben eine neue Buchungsanfrage erhalten."
-      },
-      "DELIVERY_REMINDER": {
-        "title": "Liefererinnerung",
-        "body": "Vergessen Sie nicht, die Zustellung von Buchung #{{bookingId}} zu bestätigen."
-      },
-      "ACCOUNT_SUSPENDED": {
-        "title": "Konto gesperrt",
-        "body": "Ihr Konto wurde vorübergehend gesperrt.",
-        "body_with_reason": "Ihr Konto wurde aus folgendem Grund gesperrt: {{reason}}"
-      },
-      "ACCOUNT_REACTIVATED": {
-        "title": "Konto reaktiviert",
-        "body": "Ihr Konto wurde erfolgreich reaktiviert."
-      },
-      "PAYMENT_FAILED": {
-        "title": "Zahlung fehlgeschlagen",
-        "body": "Ihre Zahlung für Buchung #{{bookingId}} ist fehlgeschlagen. Bitte erneut versuchen."
-      }
-    }
+    "mark_all_read": "Alle als gelesen markieren",
+    "empty_title": "Keine Benachrichtigungen",
+    "empty_subtitle": "Wichtige Neuigkeiten werden hier angezeigt."
   },
   "disputes": {
-    "title": "Problem melden",
-    "subtitle": "Teilen Sie uns mit, was bei dieser Buchung schiefgelaufen ist. Unser Team wird dies untersuchen und handeln.",
-    "reason_label": "Was ist passiert?",
-    "description_label": "Zusätzliche Details (optional)",
-    "description_placeholder": "Beschreiben Sie, was passiert ist...",
-    "submit_button": "Meldung senden",
-    "submitted_title": "Bericht eingereicht",
-    "submitted_subtitle": "Unser Team wird Ihren Bericht prüfen und sich in Kürze bei Ihnen melden.",
-    "report_link": "Problem mit dieser Buchung melden",
-    "reasons": {
-      "PARCEL_DAMAGED": "Paket beschädigt",
-      "PARCEL_LOST": "Paket verloren",
-      "NOT_DELIVERED": "Nicht zugestellt",
-      "WRONG_ITEM": "Falscher Artikel",
-      "TRAVELER_UNRESPONSIVE": "Reisender antwortet nicht",
-      "OTHER": "Anderer Grund"
+    "detail": {
+      "title": "Streitfalldetails",
+      "dispute_id": "Fall #{{id}}",
+      "booking_ref": "Buchung #{{id}}",
+      "status_under_review": "In Prüfung",
+      "status_open": "Streitfall offen",
+      "status_resolved": "Gelöst",
+      "reason_label": "Streitfallgrund",
+      "description_label": "Erklärung & Details",
+      "no_description": "Keine weiteren Details angegeben.",
+      "opened_on": "Gemeldet am {{date}}",
+      "escrow_title": "🔒 Treuhandgelder gesichert",
+      "escrow_text": "Die Gelder für diese Transaktion sind sicher hinterlegt. Das GoBagage-Schlichtungsteam prüft den Fall und wird Sie bei Bedarf kontaktieren.",
+      "view_chat": "Unterhaltung öffnen",
+      "close": "Schließen"
     },
-    "errors": {
-      "reason_required": "Bitte wählen Sie einen Grund aus."
+    "reasons": {
+      "package_damaged": "Beschädigtes Paket",
+      "package_lost": "Paket nicht erhalten / verloren",
+      "delivery_delay": "Erhebliche Lieferverzögerung",
+      "non_compliant": "Inhalt entspricht nicht der Angabe",
+      "inappropriate_content": "Unangemessener oder beleidigender Inhalt",
+      "fraud": "Betrug oder Täuschung",
+      "no_show": "Nicht zum Treffpunkt erschienen",
+      "dangerous_items": "Verbotene oder gefährliche Gegenstände",
+      "other": "Anderer Grund",
+      "general": "Laufender Streitfall"
     }
   },
   "subscription": {
@@ -885,7 +795,19 @@
     "subscribe_button": "Abonnieren — 35 $ CAD/Jahr",
     "cancel_button": "Abonnement kündigen",
     "cancel_confirm_title": "Abonnement kündigen",
-    "cancel_confirm_msg": "Möchten Sie Ihr Premium-Abonnement wirklich kündigen?"
+    "cancel_confirm_msg": "Möchten Sie Ihr Premium-Abonnement wirklich kündigen?",
+    "cancelled_until": "Gekündigt · Ihre Premium-Vorteile bleiben aktiv bis {{date}}",
+    "benefits_title": "Ihre GoBagage Premium-Vorteile",
+    "benefits": {
+      "unlimited_title": "Unbegrenzte Reisen & Transaktionen",
+      "unlimited_desc": "Veröffentlichen Sie Reisen und nehmen Sie Pakete 1 Jahr lang unbegrenzt an.",
+      "priority_title": "Priorisierte Sichtbarkeit & Premium-Abzeichen",
+      "priority_desc": "Ihre Angebote erscheinen ganz oben in den Suchergebnissen.",
+      "zero_fee_title": "0 % zusätzliche Gebühren",
+      "zero_fee_desc": "Keine versteckten Zusatzgebühren bei Buchungen und Zahlungen.",
+      "support_title": "Priorisierter Support & Mediation",
+      "support_desc": "Schnelle Hilfe und vorrangige Bearbeitung bei Streitfällen."
+    }
   },
   "payouts": {
     "title": "Meine Einnahmen",
@@ -957,65 +879,5 @@
       "verified": "Identität verifiziert",
       "rejected": "Überprüfung abgelehnt"
     }
-  },
-  "tracking": {
-    "title": "Live-Verfolgung",
-    "live": "Live",
-    "complete": "abgeschlossen",
-    "shipment_status": "Sendungsstatus",
-    "package_details": "Paketdetails",
-    "category": "Kategorie",
-    "recipient": "Empfänger",
-    "your_traveler": "Ihr Reisender",
-    "reviews": "Bewertungen",
-    "confirm_delivery": "✅ Empfang bestätigen",
-    "confirm_delivery_pending": "⏳ Empfang bestätigen (bei Ankunft verfügbar)",
-    "not_found": "Buchung nicht gefunden.",
-    "step_accepted": "Buchung bestätigt",
-    "step_accepted_sub": "Anfrage angenommen",
-    "step_picked_up": "Paket abgeholt",
-    "step_picked_up_sub": "An Reisenden übergeben",
-    "step_in_transit": "Unterwegs",
-    "step_in_transit_sub": "Während der Reise",
-    "step_delivered": "An Empfänger zugestellt",
-    "step_delivered_sub": "Persönlich übergeben",
-    "step_confirmed": "Zahlung freigegeben",
-    "step_confirmed_sub": "Nach Lieferbestätigung"
-  },
-  "disputes": {
-    "detail": {
-      "title": "Streitfalldetails",
-      "dispute_id": "Fall #{{id}}",
-      "booking_ref": "Buchung #{{id}}",
-      "status_under_review": "In Prüfung",
-      "status_open": "Streitfall offen",
-      "status_resolved": "Gelöst",
-      "reason_label": "Streitfallgrund",
-      "description_label": "Erklärung & Details",
-      "no_description": "Keine weiteren Details angegeben.",
-      "opened_on": "Gemeldet am {{date}}",
-      "escrow_title": "🔒 Treuhandgelder gesichert",
-      "escrow_text": "Die Gelder für diese Transaktion sind sicher hinterlegt. Das GoBagage-Schlichtungsteam prüft den Fall und wird Sie bei Bedarf kontaktieren.",
-      "view_chat": "Unterhaltung öffnen",
-      "close": "Schließen"
-    },
-    "reasons": {
-      "package_damaged": "Beschädigtes Paket",
-      "package_lost": "Paket nicht erhalten / verloren",
-      "delivery_delay": "Erhebliche Lieferverzögerung",
-      "non_compliant": "Inhalt entspricht nicht der Angabe",
-      "inappropriate_content": "Unangemessener oder beleidigender Inhalt",
-      "fraud": "Betrug oder Täuschung",
-      "no_show": "Nicht zum Treffpunkt erschienen",
-      "dangerous_items": "Verbotene oder gefährliche Gegenstände",
-      "other": "Anderer Grund",
-      "general": "Laufender Streitfall"
-    }
-  },
-  "notifications": {
-    "title": "Benachrichtigungen",
-    "mark_all_read": "Alle als gelesen markieren",
-    "empty_title": "Keine Benachrichtigungen",
-    "empty_subtitle": "Wichtige Neuigkeiten werden hier angezeigt."
   }
 }

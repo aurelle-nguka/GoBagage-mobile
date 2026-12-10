@@ -125,8 +125,7 @@ export function NotificationsScreen({
       type === 'DISPUTE' ||
       type === 'DISPUTE_OPENED' ||
       type === 'REPORT_FILED' ||
-      data.disputeId ||
-      data.reason
+      data.disputeId
     ) {
       setSelectedDispute({
         id: item.id,

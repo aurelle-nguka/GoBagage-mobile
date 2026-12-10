@@ -1,63 +1,112 @@
-import { useState } from 'react';
-import { useTranslation } from 'react-i18next';
-import { useConfirmPayment } from '@stripe/stripe-react-native';
-import { initiatePayment } from '../api/payments.api';
-import { getApiErrorMessage } from '../../../shared/utils/api.error.utils';
+import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
+import { useConfirmPayment } from '@stripe/stripe-react-native'
+import { initiatePayment, getPaymentById } from '../api/payments.api'
+import type { PaymentDTO } from '../types/payment.types'
+import { getApiErrorMessage } from '../../../shared/utils/api.error.utils'
+import { useAuthStore } from '../../../store/auth.store'
 
 interface UseStripePaymentResult {
-  loading: boolean;
-  error: string;
-  pay: (bookingId: string) => Promise<boolean>;
+  loading: boolean
+  error: string
+  pay: (bookingId: string) => Promise<PaymentDTO | null>
+  clearError: () => void
 }
 
 export function useStripePayment(): UseStripePaymentResult {
-  const { t } = useTranslation();
-  const [loading, setLoading] = useState(false);
-  const [error,   setError]   = useState('');
+  const { t } = useTranslation()
+  const { user } = useAuthStore()
+  const [loading, setLoading] = useState(false)
+  const [error, setError] = useState('')
 
-  const { confirmPayment } = useConfirmPayment();
+  const { confirmPayment } = useConfirmPayment()
 
-  const pay = async (bookingId: string): Promise<boolean> => {
-    setLoading(true);
-    setError('');
+  const pay = async (bookingId: string): Promise<PaymentDTO | null> => {
+    setLoading(true)
+    setError('')
 
     try {
+      const publishableKey = process.env.EXPO_PUBLIC_STRIPE_PUBLISHABLE_KEY
+      if (!publishableKey || publishableKey.trim() === '') {
+        setError(
+          t(
+            'payment.errors.stripe_not_configured',
+            'Stripe payment is not configured on this device.',
+          ),
+        )
+        return null
+      }
+
       const response = await initiatePayment({
         bookingId: Number(bookingId),
         provider: 'STRIPE',
         currency: 'CAD',
-      });
+      })
 
-      console.log('response:', JSON.stringify(response));
-
-      const clientSecret = response.stripeClientSecret;
+      const clientSecret = response.stripeClientSecret
       if (!clientSecret) {
-        setError(t('payment.errors.no_client_secret', 'No client secret received from server.'));
-        return false;
+        setError(
+          t(
+            'payment.errors.no_client_secret',
+            'No client secret received from server.',
+          ),
+        )
+        return null
       }
-      console.log('✅ stripeClientSecret received');
 
-      console.log('Step 2: confirmPayment...');
+      const fullName = user
+        ? `${user.firstName ?? ''} ${user.lastName ?? ''}`.trim()
+        : undefined
+
       const { error: stripeError } = await confirmPayment(clientSecret, {
         paymentMethodType: 'Card',
-      });
+        paymentMethodData: {
+          billingDetails: {
+            email: user?.email,
+            name: fullName || undefined,
+          },
+        },
+      })
 
       if (stripeError) {
-        console.log('❌ Stripe error:', stripeError.message);
-        setError(stripeError.message ?? t('payment.errors.payment_failed', 'Payment failed. Please try again.'));
-        return false;
+        setError(
+          stripeError.message ??
+            t(
+              'payment.errors.payment_failed',
+              'Payment failed. Please try again.',
+            ),
+        )
+        return null
       }
 
-      console.log('✅ Payment confirmed');
-      return true;
+      // Immediately sync payment status with backend (verifies PaymentIntent with Stripe
+      // and transitions Payment -> HELD and Booking -> AWAITING_ACCEPTANCE even without webhook)
+      try {
+        const synced = await getPaymentById(response.paymentId)
+        return synced
+      } catch {
+        return {
+          id: response.paymentId,
+          bookingId: Number(bookingId),
+          amount: response.amountCad,
+          amountCad: response.amountCad,
+          currency: response.currency,
+          provider: 'STRIPE',
+          escrowStatus: 'HELD',
+        }
+      }
     } catch (err) {
-      console.log('❌ Payment error:', err);
-      setError(getApiErrorMessage(err, t));
-      return false;
+      setError(getApiErrorMessage(err, t))
+      return null
     } finally {
-      setLoading(false);
+      setLoading(false)
     }
-  };
+  }
 
-  return { loading, error, pay };
+  return {
+    loading,
+    error,
+    pay,
+    clearError: () => setError(''),
+  }
 }

@@ -297,31 +297,26 @@
   "tracking": {
     "title": "Suivi en Direct",
     "live": "En Direct",
-    "in_transit": "En Transit — {{percent}}% complété",
-    "step_confirmed": "Réservation confirmée",
-    "step_confirmed_sub": "Réservation acceptée",
-    "step_pickup": "Colis récupéré",
-    "step_pickup_sub": "Aéroport de Montréal",
-    "step_transit": "En transit",
-    "step_transit_sub": "Actuellement en vol",
-    "step_delivered": "Livré au destinataire",
-    "step_delivered_sub": "En attente d'arrivée",
-    "step_released": "Paiement libéré",
-    "step_released_sub": "Après confirmation de livraison",
-    "confirm_delivery": "Confirmer la Livraison",
-    "confirm_delivery_pending": "Confirmer la Livraison (disponible à l'arrivée)",
+    "complete": "complété",
+    "shipment_status": "Statut de l'expédition",
     "package_details": "Détails du Colis",
+    "category": "Catégorie",
     "recipient": "Destinataire",
-    "shipment_status": "Statut d'Expédition",
     "your_traveler": "Votre Voyageur",
     "reviews": "avis",
-    "errors": {
-      "load_failed": "Échec du chargement du suivi.",
-      "confirm_failed": "Échec de la confirmation de livraison."
-    },
-    "step_pending_release": "Paiement en attente de libération",
-    "step_pending_release_sub": "Libéré au voyageur sous 24h",
-    "payment_held_notice": "Le paiement est conservé en sécurité et sera libéré au voyageur sous 24h. Vous pouvez encore signaler un problème pendant ce délai."
+    "confirm_delivery": "✅ Confirmer la Réception",
+    "confirm_delivery_pending": "⏳ Confirmer la Réception (disponible à l'arrivée)",
+    "not_found": "Réservation introuvable.",
+    "step_accepted": "Réservation confirmée",
+    "step_accepted_sub": "Demande acceptée",
+    "step_picked_up": "Colis récupéré",
+    "step_picked_up_sub": "Colis pris en charge par le voyageur",
+    "step_in_transit": "En transit",
+    "step_in_transit_sub": "Pendant le voyage",
+    "step_delivered": "Livré au destinataire",
+    "step_delivered_sub": "Colis remis en main propre",
+    "step_confirmed": "Paiement libéré",
+    "step_confirmed_sub": "Après confirmation de livraison"
   },
   "profile": {
     "title": "Profil",
@@ -752,123 +747,38 @@
   },
   "notifications": {
     "title": "Notifications",
-    "empty": "Aucune notification pour le moment",
-    "types": {
-      "NEW_USER_REGISTERED": {
-        "title": "Nouvel utilisateur inscrit",
-        "body": "{{name}} ({{email}}) vient de créer un compte."
-      },
-      "KYC_SUBMITTED": {
-        "title": "Document KYC soumis",
-        "body": "{{name}} a soumis un document ({{docType}}) pour vérification."
-      },
-      "DISPUTE_OPENED": {
-        "title": "Nouveau litige ouvert",
-        "body": "Litige #{{disputeId}} ouvert pour la réservation #{{bookingId}}. Motif : {{reason}}"
-      },
-      "DISPUTE": {
-        "title": "Litige ouvert",
-        "body": "Un litige a été ouvert pour la réservation #{{bookingId}}."
-      },
-      "REPORT_FILED": {
-        "title": "Nouveau signalement",
-        "body": "Signalement #{{reportId}} déposé ({{targetType}}). Motif : {{reason}}"
-      },
-      "KYC_APPROVED": {
-        "title": "KYC approuvé",
-        "body": "Votre vérification d'identité a été validée avec succès !"
-      },
-      "KYC_REJECTED": {
-        "title": "KYC rejeté",
-        "body": "Votre document d'identité a été rejeté : {{reason}}"
-      },
-      "BOOKING_CREATED": {
-        "title": "Réservation créée",
-        "body": "Réservation #{{bookingId}} enregistrée."
-      },
-      "BOOKING_ACCEPTED": {
-        "title": "Réservation acceptée",
-        "body": "Votre réservation #{{bookingId}} a été acceptée par le voyageur."
-      },
-      "BOOKING_REJECTED": {
-        "title": "Réservation refusée",
-        "body": "Votre réservation #{{bookingId}} a été refusée : {{reason}}"
-      },
-      "BOOKING_CONFIRMED": {
-        "title": "Réservation confirmée",
-        "body": "Votre réservation #{{bookingId}} est confirmée."
-      },
-      "BOOKING_CANCELLED": {
-        "title": "Réservation annulée",
-        "body": "La réservation #{{bookingId}} a été annulée."
-      },
-      "PARCEL_PICKED_UP": {
-        "title": "Colis récupéré",
-        "body": "Votre colis a été pris en charge par le voyageur."
-      },
-      "PARCEL_IN_TRANSIT": {
-        "title": "Colis en transit",
-        "body": "Votre colis est actuellement en cours de transport."
-      },
-      "PARCEL_DELIVERED": {
-        "title": "Colis livré",
-        "body": "Votre colis a été livré à destination !"
-      },
-      "PAYMENT_RELEASED": {
-        "title": "Paiement débloqué",
-        "body": "Le paiement a été viré sur votre compte."
-      },
-      "PAYMENT_REFUNDED": {
-        "title": "Paiement remboursé",
-        "body": "Le remboursement a été effectué sur votre moyen de paiement."
-      },
-      "NEW_MESSAGE": {
-        "title": "Nouveau message",
-        "body": "Vous avez reçu un nouveau message de {{senderName}}."
-      },
-      "NEW_BOOKING_REQUEST": {
-        "title": "Nouvelle demande de transport",
-        "body": "Vous avez reçu une nouvelle demande de réservation de colis."
-      },
-      "DELIVERY_REMINDER": {
-        "title": "Rappel de livraison",
-        "body": "N'oubliez pas de confirmer la livraison de la réservation #{{bookingId}}."
-      },
-      "ACCOUNT_SUSPENDED": {
-        "title": "Compte suspendu",
-        "body": "Votre compte a été temporairement suspendu.",
-        "body_with_reason": "Votre compte a été suspendu pour le motif suivant : {{reason}}"
-      },
-      "ACCOUNT_REACTIVATED": {
-        "title": "Compte réactivé",
-        "body": "Votre compte a été réactivé avec succès. Vous pouvez à nouveau accéder à tous les services."
-      },
-      "PAYMENT_FAILED": {
-        "title": "Échec du paiement",
-        "body": "Votre paiement pour la réservation #{{bookingId}} a échoué. Veuillez réessayer."
-      }
-    }
+    "mark_all_read": "Tout marquer comme lu",
+    "empty_title": "Aucune notification",
+    "empty_subtitle": "Vous recevrez ici les mises à jour importantes."
   },
   "disputes": {
-    "title": "Signaler un problème",
-    "subtitle": "Dites-nous ce qui n'a pas fonctionné avec cette réservation. Notre équipe va enquêter et agir.",
-    "reason_label": "Que s'est-il passé ?",
-    "description_label": "Détails supplémentaires (optionnel)",
-    "description_placeholder": "Décrivez ce qui s'est passé...",
-    "submit_button": "Envoyer le signalement",
-    "submitted_title": "Signalement envoyé",
-    "submitted_subtitle": "Notre équipe va examiner votre signalement et vous répondre dans les plus brefs délais.",
-    "report_link": "Signaler un problème avec cette réservation",
-    "reasons": {
-      "PARCEL_DAMAGED": "Colis endommagé",
-      "PARCEL_LOST": "Colis perdu",
-      "NOT_DELIVERED": "Non livré",
-      "WRONG_ITEM": "Mauvais article",
-      "TRAVELER_UNRESPONSIVE": "Voyageur ne répond pas",
-      "OTHER": "Autre motif"
+    "detail": {
+      "title": "Détail du litige",
+      "dispute_id": "Dossier #{{id}}",
+      "booking_ref": "Réservation #{{id}}",
+      "status_under_review": "En cours d'examen",
+      "status_open": "Litige ouvert",
+      "status_resolved": "Résolu",
+      "reason_label": "Motif du litige",
+      "description_label": "Explication & Détails",
+      "no_description": "Aucun commentaire supplémentaire fourni.",
+      "opened_on": "Signalé le {{date}}",
+      "escrow_title": "🔒 Fonds sécurisés sous séquestre",
+      "escrow_text": "Les fonds associés à cette transaction restent bloqués. L'équipe de médiation GoBagage examine la réclamation et vous contactera si des pièces supplémentaires sont requises.",
+      "view_chat": "Ouvrir la conversation",
+      "close": "Fermer"
     },
-    "errors": {
-      "reason_required": "Veuillez sélectionner un motif."
+    "reasons": {
+      "package_damaged": "Colis endommagé",
+      "package_lost": "Colis non reçu / perdu",
+      "delivery_delay": "Retard important de livraison",
+      "non_compliant": "Contenu non conforme à la déclaration",
+      "inappropriate_content": "Contenu inapproprié ou offensant",
+      "fraud": "Fraude ou escroquerie",
+      "no_show": "Absence au rendez-vous",
+      "dangerous_items": "Objets interdits ou dangereux",
+      "other": "Autre motif de litige",
+      "general": "Litige en cours"
     }
   },
   "subscription": {
@@ -885,7 +795,19 @@
     "subscribe_button": "S'abonner — 35 $ CAD/an",
     "cancel_button": "Annuler l'abonnement",
     "cancel_confirm_title": "Annuler l'abonnement",
-    "cancel_confirm_msg": "Êtes-vous sûr de vouloir annuler votre abonnement Premium ?"
+    "cancel_confirm_msg": "Êtes-vous sûr de vouloir annuler votre abonnement Premium ?",
+    "cancelled_until": "Annulé · Vos avantages restent actifs jusqu’au {{date}}",
+    "benefits_title": "Vos privilèges GoBagage Premium",
+    "benefits": {
+      "unlimited_title": "Transactions et trajets illimités",
+      "unlimited_desc": "Publiez vos trajets et acceptez des colis sans aucune limite pendant 1 an.",
+      "priority_title": "Visibilité prioritaire & Badge Premium",
+      "priority_desc": "Vos annonces apparaissent en tête des recherches avec le badge Membre Premium.",
+      "zero_fee_title": "0 % de frais supplémentaires",
+      "zero_fee_desc": "Aucun frais caché supplémentaire sur vos réservations et paiements sécurisés.",
+      "support_title": "Support & médiation prioritaires",
+      "support_desc": "Assistance rapide et traitement prioritaire en cas de litige."
+    }
   },
   "payouts": {
     "title": "Mes gains",
@@ -957,65 +879,5 @@
       "verified": "Identité vérifiée",
       "rejected": "Vérification rejetée"
     }
-  },
-  "tracking": {
-    "title": "Suivi en Direct",
-    "live": "En Direct",
-    "complete": "complété",
-    "shipment_status": "Statut de l'expédition",
-    "package_details": "Détails du Colis",
-    "category": "Catégorie",
-    "recipient": "Destinataire",
-    "your_traveler": "Votre Voyageur",
-    "reviews": "avis",
-    "confirm_delivery": "✅ Confirmer la Réception",
-    "confirm_delivery_pending": "⏳ Confirmer la Réception (disponible à l'arrivée)",
-    "not_found": "Réservation introuvable.",
-    "step_accepted": "Réservation confirmée",
-    "step_accepted_sub": "Demande acceptée",
-    "step_picked_up": "Colis récupéré",
-    "step_picked_up_sub": "Colis pris en charge par le voyageur",
-    "step_in_transit": "En transit",
-    "step_in_transit_sub": "Pendant le voyage",
-    "step_delivered": "Livré au destinataire",
-    "step_delivered_sub": "Colis remis en main propre",
-    "step_confirmed": "Paiement libéré",
-    "step_confirmed_sub": "Après confirmation de livraison"
-  },
-  "disputes": {
-    "detail": {
-      "title": "Détail du litige",
-      "dispute_id": "Dossier #{{id}}",
-      "booking_ref": "Réservation #{{id}}",
-      "status_under_review": "En cours d'examen",
-      "status_open": "Litige ouvert",
-      "status_resolved": "Résolu",
-      "reason_label": "Motif du litige",
-      "description_label": "Explication & Détails",
-      "no_description": "Aucun commentaire supplémentaire fourni.",
-      "opened_on": "Signalé le {{date}}",
-      "escrow_title": "🔒 Fonds sécurisés sous séquestre",
-      "escrow_text": "Les fonds associés à cette transaction restent bloqués. L'équipe de médiation GoBagage examine la réclamation et vous contactera si des pièces supplémentaires sont requises.",
-      "view_chat": "Ouvrir la conversation",
-      "close": "Fermer"
-    },
-    "reasons": {
-      "package_damaged": "Colis endommagé",
-      "package_lost": "Colis non reçu / perdu",
-      "delivery_delay": "Retard important de livraison",
-      "non_compliant": "Contenu non conforme à la déclaration",
-      "inappropriate_content": "Contenu inapproprié ou offensant",
-      "fraud": "Fraude ou escroquerie",
-      "no_show": "Absence au rendez-vous",
-      "dangerous_items": "Objets interdits ou dangereux",
-      "other": "Autre motif de litige",
-      "general": "Litige en cours"
-    }
-  },
-  "notifications": {
-    "title": "Notifications",
-    "mark_all_read": "Tout marquer comme lu",
-    "empty_title": "Aucune notification",
-    "empty_subtitle": "Vous recevrez ici les mises à jour importantes."
   }
 }

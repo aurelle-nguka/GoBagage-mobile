@@ -10,7 +10,7 @@ import {
   Alert,
 } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
-import { ArrowLeft, Crown, Lock, Gift } from 'lucide-react-native'
+import { ArrowLeft, Crown, Lock, Gift, CheckCircle2, ShieldCheck, Zap, Headphones } from 'lucide-react-native'
 import { useTranslation } from 'react-i18next'
 import { CardField, type CardFieldInput } from '@stripe/stripe-react-native'
 import { Colors, FontSize, FontWeight, Spacing, Radius } from '../../../theme'
@@ -37,9 +37,64 @@ export function SubscriptionScreen({ onBack }: SubscriptionScreenProps) {
     )
   }
 
-  const isActive = status?.active ?? false
+  const isPremiumActive = Boolean(
+    status?.active && (status?.type === 'ANNUAL' || status?.type === 'PREMIUM'),
+  )
+  const isCancelledButActive = Boolean(
+    isPremiumActive && status?.status === 'CANCELLED',
+  )
+  const isLaunchOfferActive = Boolean(
+    status?.active && status?.launchOfferApplied && !isPremiumActive,
+  )
   const showLaunchOffer =
-    !!launchOffer?.available && !status?.launchOfferApplied && !isActive
+    !!launchOffer?.available && !status?.launchOfferApplied && !isPremiumActive
+
+  const premiumBenefits = [
+    {
+      icon: Zap,
+      title: t(
+        'subscription.benefits.unlimited_title',
+        'Transactions et trajets illimités',
+      ),
+      desc: t(
+        'subscription.benefits.unlimited_desc',
+        'Publiez vos trajets et acceptez des colis sans aucune limite pendant 1 an.',
+      ),
+    },
+    {
+      icon: Crown,
+      title: t(
+        'subscription.benefits.priority_title',
+        'Visibilité prioritaire & Badge Premium',
+      ),
+      desc: t(
+        'subscription.benefits.priority_desc',
+        'Vos annonces apparaissent en tête des recherches avec le badge Membre Premium.',
+      ),
+    },
+    {
+      icon: ShieldCheck,
+      title: t(
+        'subscription.benefits.zero_fee_title',
+        '0 % de frais supplémentaires',
+      ),
+      desc: t(
+        'subscription.benefits.zero_fee_desc',
+        'Aucun frais caché supplémentaire sur vos réservations et paiements sécurisés.',
+      ),
+    },
+    {
+      icon: Headphones,
+      title: t(
+        'subscription.benefits.support_title',
+        'Support & médiation prioritaires',
+      ),
+      desc: t(
+        'subscription.benefits.support_desc',
+        'Assistance rapide et traitement prioritaire en cas de litige.',
+      ),
+    },
+  ]
 
   const formatDate = (iso: string) =>
     new Intl.DateTimeFormat(i18n.language, { day: 'numeric', month: 'long', year: 'numeric' }).format(
@@ -54,7 +109,16 @@ export function SubscriptionScreen({ onBack }: SubscriptionScreenProps) {
       )
       return
     }
-    await doSubscribe()
+    const ok = await doSubscribe()
+    if (ok) {
+      Alert.alert(
+        t('subscription.status_active', 'Premium Active'),
+        t(
+          'subscription.subscribe_success_msg',
+          'Votre abonnement GoBagage Premium est désormais actif !',
+        ),
+      )
+    }
   }
 
   const handleApplyPromo = async () => {
@@ -87,24 +151,55 @@ export function SubscriptionScreen({ onBack }: SubscriptionScreenProps) {
         {error ? <ErrorBanner message={error} /> : null}
 
         <View style={styles.statusCard}>
-          <Crown size={28} color={isActive ? '#FFD600' : 'rgba(255,255,255,0.5)'} />
+          <Crown size={28} color={isPremiumActive ? '#FFD600' : 'rgba(255,255,255,0.5)'} />
           <Text style={styles.statusTitle}>
-            {isActive
+            {isPremiumActive
               ? t('subscription.status_active', 'Premium Active')
-              : t('subscription.status_free', 'Free Plan')}
+              : isLaunchOfferActive
+                ? t('subscription.launch_offer_title', 'Launch Offer')
+                : t('subscription.status_free', 'Free Plan')}
           </Text>
-          {isActive && status?.daysRemaining != null && (
+          {(isPremiumActive || isLaunchOfferActive) && status?.daysRemaining != null && (
             <Text style={styles.statusSubtitle}>
               {t('subscription.days_remaining', '{{count}} days remaining', {
                 count: status.daysRemaining,
               })}
             </Text>
           )}
-          {isActive && status?.endDate && (
+          {(isPremiumActive || isLaunchOfferActive) && status?.endDate && (
             <Text style={styles.statusMeta}>
-              {t('subscription.renews_on', 'Ends on {{date}}', { date: formatDate(status.endDate) })}
+              {isCancelledButActive
+                ? t(
+                    'subscription.cancelled_until',
+                    'Annulé · Vos avantages restent actifs jusqu’au {{date}}',
+                    { date: formatDate(status.endDate) },
+                  )
+                : t('subscription.renews_on', 'Ends on {{date}}', {
+                    date: formatDate(status.endDate),
+                  })}
             </Text>
           )}
+        </View>
+
+        <View style={styles.benefitsCard}>
+          <Text style={styles.benefitsTitle}>
+            {t('subscription.benefits_title', 'Vos privilèges GoBagage Premium')}
+          </Text>
+          {premiumBenefits.map((benefit, idx) => {
+            const Icon = benefit.icon
+            return (
+              <View key={idx} style={styles.benefitRow}>
+                <View style={styles.benefitIconBox}>
+                  <Icon size={18} color={Colors.primary} />
+                </View>
+                <View style={styles.benefitTextBlock}>
+                  <Text style={styles.benefitItemTitle}>{benefit.title}</Text>
+                  <Text style={styles.benefitItemDesc}>{benefit.desc}</Text>
+                </View>
+                <CheckCircle2 size={16} color={Colors.primary} />
+              </View>
+            )
+          })}
         </View>
 
         {showLaunchOffer && (
@@ -143,7 +238,7 @@ export function SubscriptionScreen({ onBack }: SubscriptionScreenProps) {
           </View>
         )}
 
-        {!isActive && (
+        {!isPremiumActive && (
           <View style={styles.section}>
             <Text style={styles.sectionLabel}>{t('payment.card_details', 'Card Information')}</Text>
             <CardField
@@ -189,7 +284,7 @@ export function SubscriptionScreen({ onBack }: SubscriptionScreenProps) {
           </View>
         )}
 
-        {isActive && (
+        {isPremiumActive && !isCancelledButActive && (
           <TouchableOpacity
             style={styles.cancelLink}
             onPress={handleCancel}
@@ -287,4 +382,44 @@ const styles = StyleSheet.create({
   },
   cancelLink: { alignItems: 'center', paddingVertical: Spacing[4] },
   cancelLinkText: { color: Colors.destructive, fontSize: FontSize.sm, fontWeight: FontWeight.semibold },
+  benefitsCard: {
+    backgroundColor: Colors.white,
+    borderRadius: Radius['2xl'],
+    padding: Spacing[4],
+    marginBottom: Spacing[4],
+    gap: Spacing[3],
+  },
+  benefitsTitle: {
+    fontSize: FontSize.base,
+    fontWeight: FontWeight.bold,
+    color: Colors.foreground,
+    marginBottom: Spacing[1],
+  },
+  benefitRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Spacing[3],
+  },
+  benefitIconBox: {
+    width: 36,
+    height: 36,
+    borderRadius: Radius.xl,
+    backgroundColor: '#e8faf0',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  benefitTextBlock: {
+    flex: 1,
+  },
+  benefitItemTitle: {
+    fontSize: FontSize.sm,
+    fontWeight: FontWeight.semibold,
+    color: Colors.foreground,
+  },
+  benefitItemDesc: {
+    fontSize: FontSize.xs,
+    color: Colors.mutedForeground,
+    marginTop: 2,
+    lineHeight: 16,
+  },
 })

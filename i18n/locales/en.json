@@ -609,31 +609,26 @@
   "tracking": {
     "title": "Live Tracking",
     "live": "Live",
-    "in_transit": "In Transit — {{percent}}% complete",
-    "step_confirmed": "Booking confirmed",
-    "step_confirmed_sub": "Booking accepted",
-    "step_pickup": "Package picked up",
-    "step_pickup_sub": "Montreal Airport",
-    "step_transit": "In transit",
-    "step_transit_sub": "Currently in flight",
-    "step_delivered": "Delivered to recipient",
-    "step_delivered_sub": "Pending arrival",
-    "step_released": "Payment released",
-    "step_released_sub": "After delivery confirmation",
-    "confirm_delivery": "Confirm Delivery",
-    "confirm_delivery_pending": "Confirm Delivery (available on arrival)",
-    "package_details": "Package Details",
-    "recipient": "Recipient",
+    "complete": "complete",
     "shipment_status": "Shipment Status",
+    "package_details": "Package Details",
+    "category": "Category",
+    "recipient": "Recipient",
     "your_traveler": "Your Traveler",
     "reviews": "reviews",
-    "errors": {
-      "load_failed": "Failed to load tracking.",
-      "confirm_failed": "Failed to confirm delivery."
-    },
-    "step_pending_release": "Payment pending release",
-    "step_pending_release_sub": "Released to the traveler within 24h",
-    "payment_held_notice": "Payment is held securely and will be released to the traveler within 24h. You can still report a problem during this window."
+    "confirm_delivery": "✅ Confirm Delivery",
+    "confirm_delivery_pending": "⏳ Confirm Delivery (available on arrival)",
+    "not_found": "Booking not found.",
+    "step_accepted": "Booking confirmed",
+    "step_accepted_sub": "Request accepted",
+    "step_picked_up": "Package picked up",
+    "step_picked_up_sub": "Handed over to traveler",
+    "step_in_transit": "In transit",
+    "step_in_transit_sub": "During the journey",
+    "step_delivered": "Delivered to recipient",
+    "step_delivered_sub": "Handed over to recipient",
+    "step_confirmed": "Payment released",
+    "step_confirmed_sub": "After delivery confirmation"
   },
   "messaging": {
     "inbox_title": "Messages",
@@ -752,123 +747,38 @@
   },
   "notifications": {
     "title": "Notifications",
-    "empty": "No notifications yet",
-    "types": {
-      "NEW_USER_REGISTERED": {
-        "title": "New User Registered",
-        "body": "{{name}} ({{email}}) just created an account."
-      },
-      "KYC_SUBMITTED": {
-        "title": "KYC Document Submitted",
-        "body": "{{name}} submitted a document ({{docType}}) for verification."
-      },
-      "DISPUTE_OPENED": {
-        "title": "New Dispute Opened",
-        "body": "Dispute #{{disputeId}} opened for booking #{{bookingId}}. Reason: {{reason}}"
-      },
-      "DISPUTE": {
-        "title": "Dispute Opened",
-        "body": "A dispute has been opened for booking #{{bookingId}}."
-      },
-      "REPORT_FILED": {
-        "title": "New Report Filed",
-        "body": "Report #{{reportId}} submitted ({{targetType}}). Reason: {{reason}}"
-      },
-      "KYC_APPROVED": {
-        "title": "KYC Approved",
-        "body": "Your identity verification was approved!"
-      },
-      "KYC_REJECTED": {
-        "title": "KYC Rejected",
-        "body": "Your KYC was rejected: {{reason}}"
-      },
-      "BOOKING_CREATED": {
-        "title": "Booking Created",
-        "body": "Booking #{{bookingId}} created."
-      },
-      "BOOKING_ACCEPTED": {
-        "title": "Booking Accepted",
-        "body": "Booking #{{bookingId}} accepted."
-      },
-      "BOOKING_REJECTED": {
-        "title": "Booking Rejected",
-        "body": "Booking #{{bookingId}} rejected: {{reason}}"
-      },
-      "BOOKING_CONFIRMED": {
-        "title": "Booking Confirmed",
-        "body": "Booking #{{bookingId}} confirmed."
-      },
-      "BOOKING_CANCELLED": {
-        "title": "Booking Cancelled",
-        "body": "Booking #{{bookingId}} cancelled."
-      },
-      "PARCEL_PICKED_UP": {
-        "title": "Parcel Picked Up",
-        "body": "Your parcel has been picked up."
-      },
-      "PARCEL_IN_TRANSIT": {
-        "title": "Parcel In Transit",
-        "body": "Your parcel is in transit."
-      },
-      "PARCEL_DELIVERED": {
-        "title": "Parcel Delivered",
-        "body": "Your parcel has been delivered."
-      },
-      "PAYMENT_RELEASED": {
-        "title": "Payment Released",
-        "body": "Payment has been released."
-      },
-      "PAYMENT_REFUNDED": {
-        "title": "Payment Refunded",
-        "body": "Payment has been refunded."
-      },
-      "NEW_MESSAGE": {
-        "title": "New Message",
-        "body": "You have a new message from {{senderName}}."
-      },
-      "NEW_BOOKING_REQUEST": {
-        "title": "New Booking Request",
-        "body": "You received a new booking request."
-      },
-      "DELIVERY_REMINDER": {
-        "title": "Delivery Reminder",
-        "body": "Don't forget to deliver booking #{{bookingId}}."
-      },
-      "ACCOUNT_SUSPENDED": {
-        "title": "Account Suspended",
-        "body": "Your account has been temporarily suspended.",
-        "body_with_reason": "Your account has been suspended: {{reason}}"
-      },
-      "ACCOUNT_REACTIVATED": {
-        "title": "Account Reactivated",
-        "body": "Your account has been reactivated."
-      },
-      "PAYMENT_FAILED": {
-        "title": "Payment Failed",
-        "body": "Your payment for booking #{{bookingId}} failed. Please try again."
-      }
-    }
+    "mark_all_read": "Mark all as read",
+    "empty_title": "No notifications",
+    "empty_subtitle": "You will receive important updates here."
   },
   "disputes": {
-    "title": "Report a Problem",
-    "subtitle": "Let us know what went wrong with this booking. Our team will investigate and take action.",
-    "reason_label": "What happened?",
-    "description_label": "Additional details (optional)",
-    "description_placeholder": "Describe what happened...",
-    "submit_button": "Submit Report",
-    "submitted_title": "Report Submitted",
-    "submitted_subtitle": "Our team will review your report and get back to you shortly.",
-    "report_link": "Report a problem with this booking",
-    "reasons": {
-      "PARCEL_DAMAGED": "Parcel damaged",
-      "PARCEL_LOST": "Parcel lost",
-      "NOT_DELIVERED": "Not delivered",
-      "WRONG_ITEM": "Wrong item",
-      "TRAVELER_UNRESPONSIVE": "Traveler unresponsive",
-      "OTHER": "Other"
+    "detail": {
+      "title": "Dispute Details",
+      "dispute_id": "Case #{{id}}",
+      "booking_ref": "Booking #{{id}}",
+      "status_under_review": "Under Review",
+      "status_open": "Dispute Open",
+      "status_resolved": "Resolved",
+      "reason_label": "Dispute Reason",
+      "description_label": "Explanation & Details",
+      "no_description": "No additional details provided.",
+      "opened_on": "Reported on {{date}}",
+      "escrow_title": "🔒 Funds Secured in Escrow",
+      "escrow_text": "The funds for this transaction are securely held. The GoBagage mediation team is reviewing the claim and will contact you if more information is needed.",
+      "view_chat": "Open Conversation",
+      "close": "Close"
     },
-    "errors": {
-      "reason_required": "Please select a reason."
+    "reasons": {
+      "package_damaged": "Damaged Package",
+      "package_lost": "Package Not Received / Lost",
+      "delivery_delay": "Major Delivery Delay",
+      "non_compliant": "Content Not Matching Declaration",
+      "inappropriate_content": "Inappropriate or Offensive Content",
+      "fraud": "Fraud or Scam",
+      "no_show": "No Show / Missed Meeting",
+      "dangerous_items": "Prohibited or Dangerous Items",
+      "other": "Other Dispute Reason",
+      "general": "Ongoing Dispute"
     }
   },
   "subscription": {
@@ -885,7 +795,19 @@
     "subscribe_button": "Subscribe — $35 CAD/year",
     "cancel_button": "Cancel subscription",
     "cancel_confirm_title": "Cancel subscription",
-    "cancel_confirm_msg": "Are you sure you want to cancel your Premium subscription?"
+    "cancel_confirm_msg": "Are you sure you want to cancel your Premium subscription?",
+    "cancelled_until": "Cancelled · Your Premium benefits remain active until {{date}}",
+    "benefits_title": "Your GoBagage Premium Benefits",
+    "benefits": {
+      "unlimited_title": "Unlimited trips & transactions",
+      "unlimited_desc": "Publish trips and accept parcel requests with no limits for 1 year.",
+      "priority_title": "Priority visibility & Premium Badge",
+      "priority_desc": "Your listings appear at the top of search results with the Premium badge.",
+      "zero_fee_title": "0% extra fees",
+      "zero_fee_desc": "No hidden extra fees on your bookings and escrow-protected payments.",
+      "support_title": "Priority support & mediation",
+      "support_desc": "Fast assistance and priority handling in case of any dispute."
+    }
   },
   "payouts": {
     "title": "My Earnings",
@@ -957,65 +879,5 @@
       "verified": "Identity verified",
       "rejected": "Verification rejected"
     }
-  },
-  "tracking": {
-    "title": "Live Tracking",
-    "live": "Live",
-    "complete": "complete",
-    "shipment_status": "Shipment Status",
-    "package_details": "Package Details",
-    "category": "Category",
-    "recipient": "Recipient",
-    "your_traveler": "Your Traveler",
-    "reviews": "reviews",
-    "confirm_delivery": "✅ Confirm Delivery",
-    "confirm_delivery_pending": "⏳ Confirm Delivery (available on arrival)",
-    "not_found": "Booking not found.",
-    "step_accepted": "Booking confirmed",
-    "step_accepted_sub": "Request accepted",
-    "step_picked_up": "Package picked up",
-    "step_picked_up_sub": "Handed over to traveler",
-    "step_in_transit": "In transit",
-    "step_in_transit_sub": "During the journey",
-    "step_delivered": "Delivered to recipient",
-    "step_delivered_sub": "Handed over to recipient",
-    "step_confirmed": "Payment released",
-    "step_confirmed_sub": "After delivery confirmation"
-  },
-  "disputes": {
-    "detail": {
-      "title": "Dispute Details",
-      "dispute_id": "Case #{{id}}",
-      "booking_ref": "Booking #{{id}}",
-      "status_under_review": "Under Review",
-      "status_open": "Dispute Open",
-      "status_resolved": "Resolved",
-      "reason_label": "Dispute Reason",
-      "description_label": "Explanation & Details",
-      "no_description": "No additional details provided.",
-      "opened_on": "Reported on {{date}}",
-      "escrow_title": "🔒 Funds Secured in Escrow",
-      "escrow_text": "The funds for this transaction are securely held. The GoBagage mediation team is reviewing the claim and will contact you if more information is needed.",
-      "view_chat": "Open Conversation",
-      "close": "Close"
-    },
-    "reasons": {
-      "package_damaged": "Damaged Package",
-      "package_lost": "Package Not Received / Lost",
-      "delivery_delay": "Major Delivery Delay",
-      "non_compliant": "Content Not Matching Declaration",
-      "inappropriate_content": "Inappropriate or Offensive Content",
-      "fraud": "Fraud or Scam",
-      "no_show": "No Show / Missed Meeting",
-      "dangerous_items": "Prohibited or Dangerous Items",
-      "other": "Other Dispute Reason",
-      "general": "Ongoing Dispute"
-    }
-  },
-  "notifications": {
-    "title": "Notifications",
-    "mark_all_read": "Mark all as read",
-    "empty_title": "No notifications",
-    "empty_subtitle": "You will receive important updates here."
   }
 }

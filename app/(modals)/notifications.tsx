@@ -120,7 +120,6 @@ export default function NotificationsModal() {
       type === 'REPORT_FILED' ||
       data.disputeId ||
       data.reportId ||
-      data.reason ||
       data.disputeReason ||
       data.dispute_reason
     ) {
@@ -195,11 +194,16 @@ export default function NotificationsModal() {
     if (
       type === 'BOOKING_CREATED' ||
       type === 'BOOKING_ACCEPTED' ||
+      type === 'BOOKING_REJECTED' ||
+      type === 'BOOKING_CANCELLED' ||
       type === 'BOOKING_CONFIRMED' ||
       type === 'BOOKING_PICKED_UP' ||
       type === 'PARCEL_PICKED_UP' ||
       type === 'PARCEL_IN_TRANSIT' ||
-      type === 'PARCEL_DELIVERED'
+      type === 'PARCEL_DELIVERED' ||
+      type === 'PAYMENT_REFUNDED' ||
+      type === 'PAYMENT_RELEASED' ||
+      type === 'PAYMENT_FAILED'
     ) {
       if (bookingId) {
         router.push(`/(modals)/tracking/${bookingId}`)
