@@ -297,31 +297,26 @@
   "tracking": {
     "title": "实时追踪",
     "live": "实时",
-    "in_transit": "运输中 — {{percent}}% 完成",
-    "step_confirmed": "预订已确认",
-    "step_confirmed_sub": "预订已接受",
-    "step_pickup": "包裹已取件",
-    "step_pickup_sub": "蒙特利尔机场",
-    "step_transit": "运输中",
-    "step_transit_sub": "目前在飞行中",
-    "step_delivered": "已送达收件人",
-    "step_delivered_sub": "等待到达",
-    "step_released": "付款已释放",
-    "step_released_sub": "交付确认后",
-    "confirm_delivery": "确认送达",
-    "confirm_delivery_pending": "确认送达（到达后可用）",
+    "complete": "已完成",
+    "shipment_status": "货运状态",
     "package_details": "包裹详情",
+    "category": "分类",
     "recipient": "收件人",
-    "shipment_status": "运输状态",
     "your_traveler": "您的旅行者",
-    "reviews": "评论",
-    "errors": {
-      "load_failed": "加载追踪信息失败。",
-      "confirm_failed": "确认送达失败。"
-    },
-    "step_pending_release": "付款待释放",
-    "step_pending_release_sub": "将在24小时内释放给旅行者",
-    "payment_held_notice": "付款已被安全托管，将在24小时内释放给旅行者。在此期间您仍可以举报问题。"
+    "reviews": "条评价",
+    "confirm_delivery": "✅ 确认收货",
+    "confirm_delivery_pending": "⏳ 确认收货（送达后可用）",
+    "not_found": "未找到预订。",
+    "step_accepted": "预订已确认",
+    "step_accepted_sub": "请求已接受",
+    "step_picked_up": "包裹已取件",
+    "step_picked_up_sub": "已交给旅行者",
+    "step_in_transit": "运输中",
+    "step_in_transit_sub": "旅途中",
+    "step_delivered": "已送达收件人",
+    "step_delivered_sub": "已当面交付",
+    "step_confirmed": "款项已释放",
+    "step_confirmed_sub": "确认送达后"
   },
   "profile": {
     "title": "个人资料",
@@ -752,123 +747,38 @@
   },
   "notifications": {
     "title": "通知",
-    "empty": "暂无通知",
-    "types": {
-      "NEW_USER_REGISTERED": {
-        "title": "新用户注册",
-        "body": "{{name}} ({{email}}) 刚刚创建了账户。"
-      },
-      "KYC_SUBMITTED": {
-        "title": "KYC文件已提交",
-        "body": "{{name}} 提交了 ({{docType}}) 进行验证。"
-      },
-      "DISPUTE_OPENED": {
-        "title": "新争议已发起",
-        "body": "预订 #{{bookingId}} 发起了争议 #{{disputeId}}。原因：{{reason}}"
-      },
-      "DISPUTE": {
-        "title": "争议已开启",
-        "body": "预订 #{{bookingId}} 的争议已开启。"
-      },
-      "REPORT_FILED": {
-        "title": "新举报已提交",
-        "body": "举报 #{{reportId}} 已提交 ({{targetType}})。原因：{{reason}}"
-      },
-      "KYC_APPROVED": {
-        "title": "KYC已通过",
-        "body": "您的身份验证已成功通过！"
-      },
-      "KYC_REJECTED": {
-        "title": "KYC已拒绝",
-        "body": "您的身份文件已被拒绝：{{reason}}"
-      },
-      "BOOKING_CREATED": {
-        "title": "预订已创建",
-        "body": "预订 #{{bookingId}} 已创建。"
-      },
-      "BOOKING_ACCEPTED": {
-        "title": "预订已接受",
-        "body": "旅行者已接受您的预订 #{{bookingId}}。"
-      },
-      "BOOKING_REJECTED": {
-        "title": "预订已拒绝",
-        "body": "您的预订 #{{bookingId}} 已被拒绝：{{reason}}"
-      },
-      "BOOKING_CONFIRMED": {
-        "title": "预订已确认",
-        "body": "您的预订 #{{bookingId}} 已确认。"
-      },
-      "BOOKING_CANCELLED": {
-        "title": "预订已取消",
-        "body": "预订 #{{bookingId}} 已取消。"
-      },
-      "PARCEL_PICKED_UP": {
-        "title": "包裹已揽收",
-        "body": "旅行者已揽收您的包裹。"
-      },
-      "PARCEL_IN_TRANSIT": {
-        "title": "包裹运输中",
-        "body": "您的包裹正在运输途中。"
-      },
-      "PARCEL_DELIVERED": {
-        "title": "包裹已送达",
-        "body": "您的包裹已成功送达！"
-      },
-      "PAYMENT_RELEASED": {
-        "title": "款项已释放",
-        "body": "款项已释放至您的账户。"
-      },
-      "PAYMENT_REFUNDED": {
-        "title": "款项已退还",
-        "body": "退款已处理完成。"
-      },
-      "NEW_MESSAGE": {
-        "title": "新消息",
-        "body": "您收到了来自 {{senderName}} 的新消息。"
-      },
-      "NEW_BOOKING_REQUEST": {
-        "title": "新预订请求",
-        "body": "您收到了一条新的包裹运输请求。"
-      },
-      "DELIVERY_REMINDER": {
-        "title": "送达提醒",
-        "body": "请不要忘记确认预订 #{{bookingId}} 的送达状态。"
-      },
-      "ACCOUNT_SUSPENDED": {
-        "title": "账户已封禁",
-        "body": "您的账户已被暂时封禁。",
-        "body_with_reason": "您的账户因以下原因已被封禁：{{reason}}"
-      },
-      "ACCOUNT_REACTIVATED": {
-        "title": "账户已解封",
-        "body": "您的账户已成功解封，现可正常使用所有服务。"
-      },
-      "PAYMENT_FAILED": {
-        "title": "支付失败",
-        "body": "预订 #{{bookingId}} 支付失败，请重试。"
-      }
-    }
+    "mark_all_read": "全部标为已读",
+    "empty_title": "暂无通知",
+    "empty_subtitle": "重要更新将在此处显示。"
   },
   "disputes": {
-    "title": "举报问题",
-    "subtitle": "告诉我们这次预订出了什么问题。我们的团队将进行调查并采取行动。",
-    "reason_label": "发生了什么？",
-    "description_label": "补充说明（可选）",
-    "description_placeholder": "描述发生的情况...",
-    "submit_button": "提交举报",
-    "submitted_title": "举报已提交",
-    "submitted_subtitle": "我们的团队将审核您的举报并尽快与您联系。",
-    "report_link": "举报此预订的问题",
-    "reasons": {
-      "PARCEL_DAMAGED": "包裹受损",
-      "PARCEL_LOST": "包裹丢失",
-      "NOT_DELIVERED": "未送达",
-      "WRONG_ITEM": "物品不符",
-      "TRAVELER_UNRESPONSIVE": "旅行者无回应",
-      "OTHER": "其他原因"
+    "detail": {
+      "title": "争议详情",
+      "dispute_id": "案件 #{{id}}",
+      "booking_ref": "预订 #{{id}}",
+      "status_under_review": "审核中",
+      "status_open": "争议已发起",
+      "status_resolved": "已解决",
+      "reason_label": "争议原因",
+      "description_label": "说明与详细信息",
+      "no_description": "未提供更多说明。",
+      "opened_on": "申报于 {{date}}",
+      "escrow_title": "🔒 资金已安全托管",
+      "escrow_text": "本笔交易的款项已安全冻结。GoBagage调解团队正在审查此争议，如有需要将与您联系。",
+      "view_chat": "打开对话",
+      "close": "关闭"
     },
-    "errors": {
-      "reason_required": "请选择一个原因。"
+    "reasons": {
+      "package_damaged": "包裹受损",
+      "package_lost": "未收到 / 包裹丢失",
+      "delivery_delay": "严重延误送达",
+      "non_compliant": "内容与申报不符",
+      "inappropriate_content": "不当或冒犯性内容",
+      "fraud": "欺诈或诈骗",
+      "no_show": "未按时赴约",
+      "dangerous_items": "违禁或危险物品",
+      "other": "其他争议原因",
+      "general": "争议处理中"
     }
   },
   "subscription": {
@@ -885,7 +795,19 @@
     "subscribe_button": "订阅 — 35加元/年",
     "cancel_button": "取消订阅",
     "cancel_confirm_title": "取消订阅",
-    "cancel_confirm_msg": "您确定要取消高级版订阅吗？"
+    "cancel_confirm_msg": "您确定要取消高级版订阅吗？",
+    "cancelled_until": "已取消 · 您的 Premium 权益将继续有效至 {{date}}",
+    "benefits_title": "GoBagage Premium 专属权益",
+    "benefits": {
+      "unlimited_title": "无限行程与交易",
+      "unlimited_desc": "一年内无限次发布行程并接受包裹寄送请求。",
+      "priority_title": "优先展示与 Premium 徽章",
+      "priority_desc": "您的行程将在搜索结果中优先展示并带有 Premium 认证徽章。",
+      "zero_fee_title": "0% 额外手续费",
+      "zero_fee_desc": "预订和安全托管付款不收取任何隐藏附加费用。",
+      "support_title": "优先客服与调解支持",
+      "support_desc": "遇到争议时享受快速响应与优先处理服务。"
+    }
   },
   "payouts": {
     "title": "我的收入",
@@ -957,65 +879,5 @@
       "verified": "已通过验证",
       "rejected": "验证未通过"
     }
-  },
-  "tracking": {
-    "title": "实时追踪",
-    "live": "实时",
-    "complete": "已完成",
-    "shipment_status": "货运状态",
-    "package_details": "包裹详情",
-    "category": "分类",
-    "recipient": "收件人",
-    "your_traveler": "您的旅行者",
-    "reviews": "条评价",
-    "confirm_delivery": "✅ 确认收货",
-    "confirm_delivery_pending": "⏳ 确认收货（送达后可用）",
-    "not_found": "未找到预订。",
-    "step_accepted": "预订已确认",
-    "step_accepted_sub": "请求已接受",
-    "step_picked_up": "包裹已取件",
-    "step_picked_up_sub": "已交给旅行者",
-    "step_in_transit": "运输中",
-    "step_in_transit_sub": "旅途中",
-    "step_delivered": "已送达收件人",
-    "step_delivered_sub": "已当面交付",
-    "step_confirmed": "款项已释放",
-    "step_confirmed_sub": "确认送达后"
-  },
-  "disputes": {
-    "detail": {
-      "title": "争议详情",
-      "dispute_id": "案件 #{{id}}",
-      "booking_ref": "预订 #{{id}}",
-      "status_under_review": "审核中",
-      "status_open": "争议已发起",
-      "status_resolved": "已解决",
-      "reason_label": "争议原因",
-      "description_label": "说明与详细信息",
-      "no_description": "未提供更多说明。",
-      "opened_on": "申报于 {{date}}",
-      "escrow_title": "🔒 资金已安全托管",
-      "escrow_text": "本笔交易的款项已安全冻结。GoBagage调解团队正在审查此争议，如有需要将与您联系。",
-      "view_chat": "打开对话",
-      "close": "关闭"
-    },
-    "reasons": {
-      "package_damaged": "包裹受损",
-      "package_lost": "未收到 / 包裹丢失",
-      "delivery_delay": "严重延误送达",
-      "non_compliant": "内容与申报不符",
-      "inappropriate_content": "不当或冒犯性内容",
-      "fraud": "欺诈或诈骗",
-      "no_show": "未按时赴约",
-      "dangerous_items": "违禁或危险物品",
-      "other": "其他争议原因",
-      "general": "争议处理中"
-    }
-  },
-  "notifications": {
-    "title": "通知",
-    "mark_all_read": "全部标为已读",
-    "empty_title": "暂无通知",
-    "empty_subtitle": "重要更新将在此处显示。"
   }
 }

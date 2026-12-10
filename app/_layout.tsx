@@ -103,6 +103,7 @@ export default function RootLayout() {
                 process.env.EXPO_PUBLIC_STRIPE_PUBLISHABLE_KEY ?? ''
               }
               merchantIdentifier='merchant.com.gobagage'
+              urlScheme='gobagage'
             >
               <AppContent />
             </StripeProvider>

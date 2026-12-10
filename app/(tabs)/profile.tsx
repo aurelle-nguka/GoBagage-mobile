@@ -64,13 +64,14 @@ export default function ProfilePage() {
       onRefresh={handleRefresh}
       onBack={() => router.back()}
       onGoToKyc={() => router.push('/(auth)/kyc')}
+      onSubscription={() => router.push('/(modals)/subscription')}
       onSeeAllActivity={() => router.push('/(modals)/activity')}
       onOpenActivity={(bookingId) =>
         router.push(`/(modals)/tracking/${bookingId}`)
       }
       onPaymentMethods={() => {}}
       onNotificationSettings={() => router.push('/(modals)/notifications')}
-      onLanguageSettings={() => {}}
+      onLanguageSettings={() => router.push('/(modals)/language')}
       onLogout={async () => {
         await logout()
         router.replace('/(auth)/onboarding')

@@ -39,6 +39,7 @@ interface ProfileScreenProps {
   onSeeAllActivity: () => void
   onOpenActivity: (id: string) => void
   onGoToKyc: () => void
+  onSubscription?: () => void
   onPaymentMethods: () => void
   onNotificationSettings: () => void
   onLanguageSettings: () => void
@@ -53,6 +54,7 @@ export function ProfileScreen({
   onSeeAllActivity,
   onOpenActivity,
   onGoToKyc,
+  onSubscription,
   onPaymentMethods,
   onNotificationSettings,
   onLanguageSettings,
@@ -255,7 +257,7 @@ export function ProfileScreen({
           />
         )}
 
-        <SubscriptionCard plan={user.subscriptionType} />
+        <SubscriptionCard plan={user.subscriptionType} onPress={onSubscription} />
 
         <View style={styles.sectionHeader}>
           <Text style={styles.sectionTitle}>

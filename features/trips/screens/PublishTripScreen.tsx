@@ -102,7 +102,7 @@ export function PublishTripScreen({
     ParcelCategory[]
   >(initialData?.acceptedCategories ?? DEFAULT_CATEGORIES)
   const [restrictions, setRestrictions] = useState(
-    initialData?.restrictions ?? 'No liquids, no fragile items',
+    initialData?.restrictions ?? '',
   )
   const [pickupMode, setPickupMode] = useState<PickupMode>(
     initialData?.pickupMode ?? 'AIRPORT',

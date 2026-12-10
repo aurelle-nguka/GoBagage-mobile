@@ -79,6 +79,7 @@ export function PaymentScreen({
     loading: stripeLoading,
     error: stripeError,
     pay: payWithStripe,
+    clearError: clearStripeError,
   } = useStripePayment()
 
   const subtotalBase = weightKg * pricePerKg
@@ -159,15 +160,15 @@ export function PaymentScreen({
         return
       }
 
-      const success = await payWithStripe(String(bookingId))
-      if (success) {
+      const payment = await payWithStripe(String(bookingId))
+      if (payment) {
         Alert.alert(
           t('payment.success', 'Paiement sécurisé !'),
           t('payment.success_subtitle', 'Vos fonds sont sous séquestre GoBagage.'),
           [
             {
               text: t('common.continue', 'Continuer'),
-              onPress: () => onSuccess({ provider: 'STRIPE' }),
+              onPress: () => onSuccess(payment),
             },
           ],
         )
@@ -256,6 +257,7 @@ export function PaymentScreen({
           onSelect={(method) => {
             setSelectedMethod(method)
             setMobileError(null)
+            clearStripeError()
           }}
         />
 

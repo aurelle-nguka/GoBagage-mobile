@@ -1,18 +1,20 @@
-import { View, Text, StyleSheet } from 'react-native'
+import { View, Text, StyleSheet, TouchableOpacity } from 'react-native'
 import { Crown } from 'lucide-react-native'
 import { useTranslation } from 'react-i18next'
 import { Colors, FontSize, FontWeight, Spacing, Radius } from '../../../theme'
 import { SubscriptionType } from '../../../types/user.types'
 
 interface SubscriptionCardProps {
-  plan?: SubscriptionType
+  plan?: SubscriptionType | string
+  onPress?: () => void
 }
 
-export function SubscriptionCard({ plan = 'FREE' }: SubscriptionCardProps) {
+export function SubscriptionCard({ plan = 'FREE', onPress }: SubscriptionCardProps) {
   const { t } = useTranslation()
-  const isPremium = (plan || 'FREE') === 'PREMIUM'
+  const normalizedPlan = (plan || 'FREE').toUpperCase()
+  const isPremium = normalizedPlan === 'PREMIUM' || normalizedPlan === 'ANNUAL'
 
-  return (
+  const content = (
     <View style={styles.card}>
       <Crown size={22} color='#FFD600' />
       <View style={styles.textBlock}>
@@ -45,6 +47,16 @@ export function SubscriptionCard({ plan = 'FREE' }: SubscriptionCardProps) {
       </View>
     </View>
   )
+
+  if (onPress) {
+    return (
+      <TouchableOpacity onPress={onPress} activeOpacity={0.85}>
+        {content}
+      </TouchableOpacity>
+    )
+  }
+
+  return content
 }
 
 const styles = StyleSheet.create({

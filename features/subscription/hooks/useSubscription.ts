@@ -14,6 +14,7 @@ import type {
   SubscriptionStatusResponse,
 } from '../types/subscription.types'
 import { getApiErrorMessage } from '../../../shared/utils/api.error.utils'
+import { useAuthStore } from '../../../store/auth.store'
 
 interface UseSubscriptionResult {
   status: SubscriptionStatusResponse | null
@@ -29,6 +30,7 @@ interface UseSubscriptionResult {
 
 export function useSubscription(): UseSubscriptionResult {
   const { t } = useTranslation()
+  const { user } = useAuthStore()
   const [status, setStatus] = useState<SubscriptionStatusResponse | null>(null)
   const [launchOffer, setLaunchOffer] = useState<LaunchOfferResponse | null>(null)
   const [loading, setLoading] = useState(true)
@@ -67,8 +69,18 @@ export function useSubscription(): UseSubscriptionResult {
         return false
       }
 
+      const fullName = user
+        ? `${user.firstName ?? ''} ${user.lastName ?? ''}`.trim()
+        : undefined
+
       const { error: stripeError } = await confirmPayment(initiateResponse.clientSecret, {
         paymentMethodType: 'Card',
+        paymentMethodData: {
+          billingDetails: {
+            email: user?.email,
+            name: fullName || undefined,
+          },
+        },
       })
 
       if (stripeError) {

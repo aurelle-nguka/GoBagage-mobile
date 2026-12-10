@@ -58,15 +58,21 @@ export function MyTripsScreen({
           ? response.data
           : (response.data?.content ?? [])
 
-        const mapped: MyTripListItem[] = raw.map((trip: any) => ({
-          id: String(trip.id),
-          from: trip.corridor?.departureCity ?? 'Unknown',
-          to: trip.corridor?.arrivalCity ?? 'Unknown',
-          departureDate: trip.departureDate ?? '',
-          availableKg: trip.availableKg ?? 0,
-          status: trip.status ?? 'OPEN',
-          pendingRequestsCount: trip.pendingRequestsCount ?? 0,
-        }))
+        const mapped: MyTripListItem[] = raw.map((trip: any) => {
+          const availableKg = trip.availableKg ?? 0
+          const rawStatus: TripStatus = trip.status ?? 'OPEN'
+          const effectiveStatus: TripStatus =
+            rawStatus === 'OPEN' && availableKg <= 0 ? 'BOOKED' : rawStatus
+          return {
+            id: String(trip.id),
+            from: trip.corridor?.departureCity ?? 'Unknown',
+            to: trip.corridor?.arrivalCity ?? 'Unknown',
+            departureDate: trip.departureDate ?? '',
+            availableKg,
+            status: effectiveStatus,
+            pendingRequestsCount: trip.pendingRequestsCount ?? 0,
+          }
+        })
 
         setTrips(mapped)
       } catch (err: any) {
