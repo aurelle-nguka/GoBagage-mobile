@@ -139,12 +139,6 @@ export function PaymentMethodSelector({
       sublabel: t('payment.method_stripe_sublabel', 'Visa, Mastercard, Amex'),
       Icon: StripeIcon,
     },
-    {
-      provider: 'INTERAC',
-      label: 'Interac e-Transfer',
-      sublabel: 'RBC, Desjardins, TD, BMO',
-      Icon: InteracIcon,
-    },
   ]
 
   // Normalize provider alias

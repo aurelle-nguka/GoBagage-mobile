@@ -76,7 +76,7 @@ export default function SearchPage() {
             pathname: '/(modals)/parcel-declare',
             params: {
               tripId: result.id,
-              travelerId: result.id,
+              travelerId: String(result.user.id),
               initials: result.initials,
               name: `${result.user.firstName} ${result.user.lastName}`,
               from: selectedCorridor.departureCity,

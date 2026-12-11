@@ -23,21 +23,13 @@ export function useRegister(): UseRegisterResult {
       setError(msg);
       return null;
     }
-    console.log('payload:', JSON.stringify({ ...data, password: '***' }));
-
     setError('');
     setLoading(true);
 
     try {
-      const response = await register(data);
-      console.log('✅ Success:', JSON.stringify(response));
+      await register(data);
       return { phone: data.phone };
     } catch (err: any) {
-      console.log('❌ Error:');
-      console.log('  message:', err?.message);
-      console.log('  code:', err?.code);
-      console.log('  status:', err?.response?.status);
-      console.log('  data:', JSON.stringify(err?.response?.data));
       setError(getApiErrorMessage(err, t));
       return null;
     } finally {

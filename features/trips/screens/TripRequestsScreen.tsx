@@ -163,7 +163,9 @@ export function TripRequestsScreen({
   }
 
   const bookedKg = requests
-    .filter((r) => r.status === 'ACCEPTED')
+    .filter((r) =>
+      ['ACCEPTED', 'PICKED_UP', 'IN_TRANSIT', 'DELIVERED', 'CONFIRMED'].includes(r.status),
+    )
     .reduce((sum, r) => sum + r.weightKg, 0)
 
   return (

@@ -138,7 +138,8 @@ export function handleNotificationNavigation(data: any, router: any) {
       if (tripId) router.push(`/(modals)/trip-requests/${tripId}`)
       break
     case 'NEW_MESSAGE':
-      if (conversationId) router.push(`/(modals)/chat/${conversationId}`)
+      if (bookingId) router.push(`/(modals)/chat/${bookingId}`)
+      else router.push('/(modals)/conversations')
       break
     case 'KYC_APPROVED':
     case 'KYC_REJECTED':

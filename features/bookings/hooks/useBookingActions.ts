@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
   acceptBooking,
@@ -27,8 +27,11 @@ export function useBookingActions(): UseBookingActionsResult {
   const { t } = useTranslation();
   const [loading, setLoading] = useState(false);
   const [error,   setError]   = useState('');
+  const inFlightRef = useRef(false);
 
   const wrap = async (fn: () => Promise<BookingDTO>): Promise<BookingDTO | null> => {
+    if (inFlightRef.current) return null;
+    inFlightRef.current = true;
     setLoading(true);
     setError('');
     try {
@@ -38,6 +41,7 @@ export function useBookingActions(): UseBookingActionsResult {
       setError(getApiErrorMessage(err, t));
       return null;
     } finally {
+      inFlightRef.current = false;
       setLoading(false);
     }
   };

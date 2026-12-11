@@ -22,10 +22,7 @@ export default function PaymentSuccessPage() {
         params.travelerName ?? t('payment.traveler_fallback', 'Your traveler')
       }
       onTrack={() =>
-        router.replace({
-          pathname: '/(modals)/tracking',
-          params: { bookingId: params.bookingId },
-        })
+        router.replace(`/(modals)/tracking/${params.bookingId}`)
       }
     />
   )

@@ -44,7 +44,7 @@ export default function TrackingPage() {
       traveler={data.traveler}
       onBack={() => router.back()}
       onChat={() => router.push(`/(modals)/chat/${bookingId}`)}
-      onCall={() => {}}
+      confirming={confirming}
       onReportProblem={() => router.push(`/(modals)/dispute/${bookingId}`)}
       onConfirmDelivery={async () => {
         const ok = await confirm()

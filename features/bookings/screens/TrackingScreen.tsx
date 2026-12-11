@@ -6,7 +6,7 @@ import {
   StyleSheet,
 } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
-import { ArrowLeft } from 'lucide-react-native'
+import { ArrowLeft, AlertTriangle } from 'lucide-react-native'
 import { useTranslation } from 'react-i18next'
 import { BookingStatus } from '../types/booking.type'
 import { Colors, FontSize, FontWeight, Spacing } from '../../../theme'
@@ -39,7 +39,8 @@ interface TrackingScreenProps {
   }
   onBack: () => void
   onChat: () => void
-  onCall: () => void
+  onCall?: () => void
+  confirming?: boolean
   onConfirmDelivery: () => void
   onReportProblem?: () => void
 }
@@ -55,7 +56,9 @@ export function TrackingScreen({
   onBack,
   onChat,
   onCall,
+  confirming = false,
   onConfirmDelivery,
+  onReportProblem,
 }: TrackingScreenProps) {
   const { t } = useTranslation()
 
@@ -142,7 +145,7 @@ export function TrackingScreen({
           from={from}
           to={to}
           progressPercent={progressPercent}
-          statusLabel={`🔄 ${statusTranslated} — ${progressPercent}% ${t('tracking.complete', { defaultValue: 'complété' })}`}
+          statusLabel={`${statusTranslated} — ${progressPercent}% ${t('tracking.complete', { defaultValue: 'complété' })}`}
         />
 
         <View style={styles.content}>
@@ -175,8 +178,23 @@ export function TrackingScreen({
 
           <ConfirmDeliveryButton
             status={status}
+            loading={confirming}
             onConfirm={onConfirmDelivery}
           />
+
+          {onReportProblem &&
+          ['ACCEPTED', 'PICKED_UP', 'IN_TRANSIT', 'DELIVERED', 'CONFIRMED'].includes(status) ? (
+            <TouchableOpacity
+              style={styles.reportButton}
+              onPress={onReportProblem}
+              activeOpacity={0.8}
+            >
+              <AlertTriangle size={16} color={Colors.destructive} />
+              <Text style={styles.reportButtonText}>
+                {t('dispute.open_title', { defaultValue: 'Signaler un problème' })}
+              </Text>
+            </TouchableOpacity>
+          ) : null}
         </View>
       </ScrollView>
     </SafeAreaView>
@@ -231,5 +249,18 @@ const styles = StyleSheet.create({
   content: {
     paddingHorizontal: Spacing[5],
     paddingTop: Spacing[5],
+  },
+  reportButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: Spacing[2],
+    paddingVertical: Spacing[3],
+    marginBottom: Spacing[6],
+  },
+  reportButtonText: {
+    fontSize: FontSize.sm,
+    fontWeight: FontWeight.semibold,
+    color: Colors.destructive,
   },
 })

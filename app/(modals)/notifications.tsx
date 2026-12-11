@@ -228,7 +228,11 @@ export default function NotificationsModal() {
       type === 'KYC_REJECTED' ||
       type === 'KYC_VERIFIED'
     ) {
-      router.push('/(auth)/kyc')
+      if (type === 'KYC_SUBMITTED' && user?.roles?.includes('ADMIN')) {
+        router.push('/(admin)/kyc-queue')
+      } else {
+        router.push('/(auth)/kyc')
+      }
       return
     }
   }

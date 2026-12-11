@@ -140,7 +140,11 @@ export function PaymentScreen({
             )
           },
           onFailure: (errMsg: string) => {
-            // Keep modal open or let user cancel/retry
+            setIsWaitingModalVisible(false)
+            Alert.alert(
+              t('common.error', 'Erreur'),
+              errMsg || t('payment.failed_generic', 'Le paiement Mobile Money a échoué.'),
+            )
           },
         },
       )

@@ -50,12 +50,8 @@ const processQueue = (error: unknown, token: string | null = null) => {
 };
 
 apiClient.interceptors.response.use(
-  (response) => {
-    console.log(`[API] ✅ ${response.status} ${response.config.url}`);
-    return response;
-  },
+  (response) => response,
   async (error) => {
-    console.log(`[API] ❌ ${error.response?.status ?? 'NO_RESPONSE'} ${error.config?.url} — ${error.message}`);
 
     const originalRequest = error.config;
     const isAuthEndpoint = originalRequest?.url?.includes('/auth/');
@@ -89,6 +85,10 @@ apiClient.interceptors.response.use(
       } catch (refreshError) {
         processQueue(refreshError, null);
         await tokenService.clearTokens();
+        try {
+          const { useAuthStore } = require('../../store/auth.store');
+          await useAuthStore.getState().logout();
+        } catch {}
         return Promise.reject(refreshError);
       } finally {
         isRefreshing = false;

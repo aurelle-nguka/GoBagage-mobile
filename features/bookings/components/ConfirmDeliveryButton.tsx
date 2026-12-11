@@ -1,19 +1,21 @@
-import { TouchableOpacity, Text, StyleSheet } from 'react-native'
+import { TouchableOpacity, Text, StyleSheet, ActivityIndicator } from 'react-native'
 import { useTranslation } from 'react-i18next'
 import { BookingStatus } from '../types/booking.type'
 import { Colors, FontSize, FontWeight, Radius, Spacing } from '../../../theme'
 
 interface ConfirmDeliveryButtonProps {
   status: BookingStatus
+  loading?: boolean
   onConfirm: () => void
 }
 
 export function ConfirmDeliveryButton({
   status,
+  loading = false,
   onConfirm,
 }: ConfirmDeliveryButtonProps) {
   const { t } = useTranslation()
-  const isEnabled = status === 'DELIVERED'
+  const isEnabled = status === 'DELIVERED' && !loading
 
   return (
     <TouchableOpacity
@@ -25,20 +27,24 @@ export function ConfirmDeliveryButton({
       disabled={!isEnabled}
       activeOpacity={0.85}
     >
-      <Text
-        style={[
-          styles.label,
-          isEnabled ? styles.labelEnabled : styles.labelDisabled,
-        ]}
-      >
-        {isEnabled
-          ? t('tracking.confirm_delivery', {
-              defaultValue: 'Confirmer la Réception',
-            })
-          : t('tracking.confirm_delivery_pending', {
-              defaultValue: 'Confirmer la Réception (disponible à l’arrivée)',
-            })}
-      </Text>
+      {loading ? (
+        <ActivityIndicator size='small' color={Colors.primary} />
+      ) : (
+        <Text
+          style={[
+            styles.label,
+            isEnabled ? styles.labelEnabled : styles.labelDisabled,
+          ]}
+        >
+          {status === 'DELIVERED'
+            ? t('tracking.confirm_delivery', {
+                defaultValue: 'Confirmer la Réception',
+              })
+            : t('tracking.confirm_delivery_pending', {
+                defaultValue: 'Confirmer la Réception (disponible à l’arrivée)',
+              })}
+        </Text>
+      )}
     </TouchableOpacity>
   )
 }

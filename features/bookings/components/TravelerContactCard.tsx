@@ -11,7 +11,7 @@ interface TravelerContactCardProps {
   verified: boolean
   canContact?: boolean
   onChat: () => void
-  onCall: () => void
+  onCall?: () => void
 }
 
 export function TravelerContactCard({
@@ -56,13 +56,15 @@ export function TravelerContactCard({
             >
               <MessageCircle size={18} color={Colors.primary} />
             </TouchableOpacity>
-            <TouchableOpacity
-              style={styles.callButton}
-              onPress={onCall}
-              activeOpacity={0.8}
-            >
-              <Phone size={18} color={Colors.secondary} />
-            </TouchableOpacity>
+            {onCall ? (
+              <TouchableOpacity
+                style={styles.callButton}
+                onPress={onCall}
+                activeOpacity={0.8}
+              >
+                <Phone size={18} color={Colors.secondary} />
+              </TouchableOpacity>
+            ) : null}
           </View>
         ) : null}
       </View>

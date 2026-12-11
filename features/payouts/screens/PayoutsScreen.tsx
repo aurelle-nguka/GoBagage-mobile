@@ -90,9 +90,11 @@ export function PayoutsScreen({ onBack }: PayoutsScreenProps) {
   }
 
   const handleSubmit = async () => {
+    if (submitting) return
     clearResult()
     const numericAmount = Number(amount)
-    if (!numericAmount || numericAmount <= 0) return
+    const maxAvailable = balance?.availableCad ?? 0
+    if (!numericAmount || numericAmount <= 0 || numericAmount > maxAvailable) return
     if (selectedProvider.needsPhone && !phone.trim()) return
     if (!selectedProvider.needsPhone && !stripeReady) return
 
@@ -108,9 +110,12 @@ export function PayoutsScreen({ onBack }: PayoutsScreenProps) {
     }
   }
 
+  const numericAmount = Number(amount)
   const canSubmit =
-    !!Number(amount) &&
-    Number(amount) > 0 &&
+    !submitting &&
+    !!numericAmount &&
+    numericAmount > 0 &&
+    numericAmount <= (balance?.availableCad ?? 0) &&
     (selectedProvider.needsPhone ? !!phone.trim() : stripeReady)
 
   if (loading) {
