@@ -69,7 +69,7 @@ export default function ProfilePage() {
       onOpenActivity={(bookingId) =>
         router.push(`/(modals)/tracking/${bookingId}`)
       }
-      onPaymentMethods={() => {}}
+      onPaymentMethods={() => router.push('/(modals)/payouts')}
       onNotificationSettings={() => router.push('/(modals)/notifications')}
       onLanguageSettings={() => router.push('/(modals)/language')}
       onLogout={async () => {

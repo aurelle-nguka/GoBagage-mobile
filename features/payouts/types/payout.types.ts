@@ -27,3 +27,15 @@ export interface PayoutDTO {
   requestedAt: string;
   processedAt?: string | null;
 }
+
+export interface StripeConnectStatus {
+  connected: boolean;
+  payoutsEnabled: boolean;
+  detailsSubmitted: boolean;
+  accountId?: string | null;
+}
+
+export interface StripeOnboardingResponse {
+  onboardingUrl: string;
+  accountId: string;
+}

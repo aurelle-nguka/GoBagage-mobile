@@ -1,17 +1,32 @@
 import { useCallback, useEffect, useState } from 'react'
+import { AppState, Linking } from 'react-native'
 import { useTranslation } from 'react-i18next'
-import { getBalance, getMyPayouts, requestPayout } from '../api/payouts.api'
-import type { BalanceResponse, PayoutDTO, PayoutProvider } from '../types/payout.types'
+import {
+  createStripeOnboardingLink,
+  getBalance,
+  getMyPayouts,
+  getStripeConnectStatus,
+  requestPayout,
+} from '../api/payouts.api'
+import type {
+  BalanceResponse,
+  PayoutDTO,
+  PayoutProvider,
+  StripeConnectStatus,
+} from '../types/payout.types'
 import { getApiErrorMessage } from '../../../shared/utils/api.error.utils'
 
 interface UsePayoutsResult {
   balance: BalanceResponse | null
   payouts: PayoutDTO[]
+  stripeStatus: StripeConnectStatus | null
   loading: boolean
   submitting: boolean
+  connectingStripe: boolean
   error: string
   lastResult: PayoutDTO | null
   refresh: () => void
+  connectStripe: () => Promise<void>
   submit: (
     amountCad: number,
     provider: PayoutProvider,
@@ -25,8 +40,10 @@ export function usePayouts(): UsePayoutsResult {
   const { t } = useTranslation()
   const [balance, setBalance] = useState<BalanceResponse | null>(null)
   const [payouts, setPayouts] = useState<PayoutDTO[]>([])
+  const [stripeStatus, setStripeStatus] = useState<StripeConnectStatus | null>(null)
   const [loading, setLoading] = useState(true)
   const [submitting, setSubmitting] = useState(false)
+  const [connectingStripe, setConnectingStripe] = useState(false)
   const [error, setError] = useState('')
   const [lastResult, setLastResult] = useState<PayoutDTO | null>(null)
 
@@ -34,9 +51,14 @@ export function usePayouts(): UsePayoutsResult {
     setLoading(true)
     setError('')
     try {
-      const [balanceData, payoutsData] = await Promise.all([getBalance(), getMyPayouts()])
+      const [balanceData, payoutsData, stripeData] = await Promise.all([
+        getBalance(),
+        getMyPayouts(),
+        getStripeConnectStatus().catch(() => null),
+      ])
       setBalance(balanceData)
       setPayouts(payoutsData)
+      if (stripeData) setStripeStatus(stripeData)
     } catch (err) {
       setError(getApiErrorMessage(err, t))
     } finally {
@@ -44,9 +66,38 @@ export function usePayouts(): UsePayoutsResult {
     }
   }, [t])
 
+  const refreshStripeStatusOnly = useCallback(async () => {
+    try {
+      const stripeData = await getStripeConnectStatus()
+      setStripeStatus(stripeData)
+    } catch {}
+  }, [])
+
   useEffect(() => {
     load()
   }, [load])
+
+  useEffect(() => {
+    const subscription = AppState.addEventListener('change', (nextState) => {
+      if (nextState === 'active') {
+        refreshStripeStatusOnly()
+      }
+    })
+    return () => subscription.remove()
+  }, [refreshStripeStatusOnly])
+
+  const connectStripe = async () => {
+    setConnectingStripe(true)
+    setError('')
+    try {
+      const { onboardingUrl } = await createStripeOnboardingLink()
+      await Linking.openURL(onboardingUrl)
+    } catch (err) {
+      setError(getApiErrorMessage(err, t))
+    } finally {
+      setConnectingStripe(false)
+    }
+  }
 
   const submit = async (
     amountCad: number,
@@ -61,7 +112,7 @@ export function usePayouts(): UsePayoutsResult {
       const result = await requestPayout({ amountCad, provider, destinationPhone, destinationDetails })
       setLastResult(result)
       await load()
-      return result.status === 'COMPLETED'
+      return result.status === 'COMPLETED' || result.status === 'PENDING'
     } catch (err) {
       setError(getApiErrorMessage(err, t))
       return false
@@ -72,5 +123,18 @@ export function usePayouts(): UsePayoutsResult {
 
   const clearResult = () => setLastResult(null)
 
-  return { balance, payouts, loading, submitting, error, lastResult, refresh: load, submit, clearResult }
+  return {
+    balance,
+    payouts,
+    stripeStatus,
+    loading,
+    submitting,
+    connectingStripe,
+    error,
+    lastResult,
+    refresh: load,
+    connectStripe,
+    submit,
+    clearResult,
+  }
 }

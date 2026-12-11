@@ -1,4 +1,4 @@
-import { View, Text, StyleSheet } from 'react-native'
+import { View, Text, StyleSheet, TouchableOpacity } from 'react-native'
 import { FontSize, FontWeight, Radius, Spacing } from '../../../theme'
 
 interface StatCardProps {
@@ -7,6 +7,7 @@ interface StatCardProps {
   label: string
   suffix?: string
   backgroundColor: string
+  onPress?: () => void
 }
 
 export function StatCard({
@@ -15,17 +16,32 @@ export function StatCard({
   label,
   suffix,
   backgroundColor,
+  onPress,
 }: StatCardProps) {
-  return (
-    <View style={[styles.card, { backgroundColor }]}>
+  const content = (
+    <>
       {icon ? <View style={styles.iconWrapper}>{icon}</View> : null}
-      <Text style={styles.value}>
+      <Text style={styles.value} numberOfLines={1} adjustsFontSizeToFit>
         {value}
         {suffix ? <Text style={styles.suffix}> {suffix}</Text> : null}
       </Text>
       <Text style={styles.label}>{label}</Text>
-    </View>
+    </>
   )
+
+  if (onPress) {
+    return (
+      <TouchableOpacity
+        style={[styles.card, { backgroundColor }]}
+        onPress={onPress}
+        activeOpacity={0.8}
+      >
+        {content}
+      </TouchableOpacity>
+    )
+  }
+
+  return <View style={[styles.card, { backgroundColor }]}>{content}</View>
 }
 
 const styles = StyleSheet.create({

@@ -7,12 +7,14 @@ import {
   ActivityIndicator,
 } from 'react-native'
 import { TrendingUp, Plane, Inbox, Wallet } from 'lucide-react-native'
-import { useFocusEffect } from 'expo-router'
+import { useFocusEffect, useRouter } from 'expo-router'
 import { useTranslation } from 'react-i18next'
 import { StatCard } from './StatCard'
 import { ActiveTripCard } from './ActiveTripCard'
 import { Colors, FontSize, FontWeight, Radius, Spacing } from '../../../theme'
 import apiClient from '../../../shared/services/api.client'
+import { getBalance } from '../../payouts/api/payouts.api'
+import { formatCAD } from '../../../shared/utils/currency.utils'
 
 interface TripItem {
   id: string
@@ -36,15 +38,23 @@ export function TravelerDashboard({
   onSeeAll,
 }: TravelerDashboardProps) {
   const { t } = useTranslation()
+  const router = useRouter()
   const [trips, setTrips] = useState<TripItem[]>([])
   const [loading, setLoading] = useState(true)
   const [activeTrips, setActiveTrips] = useState(0)
   const [totalRequests, setTotalRequests] = useState(0)
+  const [earnedBalance, setEarnedBalance] = useState<number>(0)
 
   const load = useCallback(async () => {
     setLoading(true)
     try {
-      const response = await apiClient.get('/trips/mine')
+      const [response, balanceData] = await Promise.all([
+        apiClient.get('/trips/mine'),
+        getBalance().catch(() => null),
+      ])
+      if (balanceData && typeof balanceData.availableCad === 'number') {
+        setEarnedBalance(balanceData.availableCad)
+      }
       const raw = Array.isArray(response.data)
         ? response.data
         : (response.data?.content ?? [])
@@ -102,9 +112,10 @@ export function TravelerDashboard({
         />
         <StatCard
           icon={<Wallet size={22} color={Colors.warning} />}
-          value='—'
+          value={loading ? '…' : formatCAD(earnedBalance)}
           label={t('home.earned', 'Gains')}
           backgroundColor='#fff8e8'
+          onPress={() => router.push('/(modals)/payouts')}
         />
       </View>
 

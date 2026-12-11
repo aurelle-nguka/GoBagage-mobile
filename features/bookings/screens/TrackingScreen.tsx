@@ -161,6 +161,14 @@ export function TrackingScreen({
             rating={traveler.rating}
             reviewCount={traveler.reviewCount}
             verified={traveler.verified}
+            canContact={[
+              'ACCEPTED',
+              'PICKED_UP',
+              'IN_TRANSIT',
+              'DELIVERED',
+              'CONFIRMED',
+              'DISPUTED',
+            ].includes(status)}
             onChat={onChat}
             onCall={onCall}
           />

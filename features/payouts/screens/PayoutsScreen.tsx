@@ -9,12 +9,22 @@ import {
   TouchableOpacity,
 } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
-import { ArrowLeft, Wallet, Smartphone, Landmark, CheckCircle2, XCircle } from 'lucide-react-native'
+import {
+  ArrowLeft,
+  Wallet,
+  Smartphone,
+  Landmark,
+  CheckCircle2,
+  XCircle,
+  Clock,
+  ExternalLink,
+  RefreshCw,
+} from 'lucide-react-native'
 import { useTranslation } from 'react-i18next'
 import { Colors, FontSize, FontWeight, Spacing, Radius } from '../../../theme'
 import { PrimaryButton } from '../../../shared/components/ui/PrimaryButton'
 import { ErrorBanner } from '../../../shared/components/feedback/ErrorBanner'
-import { formatCAD } from '../../../shared/utils/currency.utils'
+import { convertCadToXaf, formatCAD, formatXAF } from '../../../shared/utils/currency.utils'
 import { usePayouts } from '../hooks/usePayouts'
 import type { PayoutDTO, PayoutProvider, PayoutStatus } from '../types/payout.types'
 
@@ -25,8 +35,7 @@ interface PayoutsScreenProps {
 const PROVIDERS: { id: PayoutProvider; labelKey: string; fallback: string; needsPhone: boolean }[] = [
   { id: 'ORANGE', labelKey: 'payouts.provider_orange', fallback: 'Orange Money', needsPhone: true },
   { id: 'MTN', labelKey: 'payouts.provider_mtn', fallback: 'MTN MoMo', needsPhone: true },
-  { id: 'INTERAC', labelKey: 'payouts.provider_interac', fallback: 'Interac', needsPhone: false },
-  { id: 'BANK_TRANSFER', labelKey: 'payouts.provider_bank', fallback: 'Bank transfer', needsPhone: false },
+  { id: 'BANK_TRANSFER', labelKey: 'payouts.provider_bank', fallback: 'Bank transfer (Stripe)', needsPhone: false },
 ]
 
 const STATUS_COLORS: Record<PayoutStatus, string> = {
@@ -38,13 +47,26 @@ const STATUS_COLORS: Record<PayoutStatus, string> = {
 
 export function PayoutsScreen({ onBack }: PayoutsScreenProps) {
   const { t, i18n } = useTranslation()
-  const { balance, payouts, loading, submitting, error, lastResult, submit, clearResult } = usePayouts()
+  const {
+    balance,
+    payouts,
+    stripeStatus,
+    loading,
+    submitting,
+    connectingStripe,
+    error,
+    lastResult,
+    refresh,
+    connectStripe,
+    submit,
+    clearResult,
+  } = usePayouts()
   const [amount, setAmount] = useState('')
   const [provider, setProvider] = useState<PayoutProvider>('ORANGE')
   const [phone, setPhone] = useState('')
-  const [details, setDetails] = useState('')
 
-  const selectedProvider = PROVIDERS.find((p) => p.id === provider)!
+  const selectedProvider = PROVIDERS.find((p) => p.id === provider) ?? PROVIDERS[0]
+  const stripeReady = !!stripeStatus?.payoutsEnabled
 
   const formatDate = (iso: string) =>
     new Intl.DateTimeFormat(i18n.language, { day: 'numeric', month: 'short', year: 'numeric' }).format(
@@ -62,7 +84,9 @@ export function PayoutsScreen({ onBack }: PayoutsScreenProps) {
 
   const providerLabel = (id: PayoutProvider) => {
     const entry = PROVIDERS.find((p) => p.id === id)
-    return t(entry?.labelKey ?? id, entry?.fallback ?? id)
+    if (entry) return t(entry.labelKey, entry.fallback)
+    if (id === 'INTERAC') return t('payouts.provider_interac', 'Interac')
+    return id
   }
 
   const handleSubmit = async () => {
@@ -70,25 +94,24 @@ export function PayoutsScreen({ onBack }: PayoutsScreenProps) {
     const numericAmount = Number(amount)
     if (!numericAmount || numericAmount <= 0) return
     if (selectedProvider.needsPhone && !phone.trim()) return
-    if (!selectedProvider.needsPhone && !details.trim()) return
+    if (!selectedProvider.needsPhone && !stripeReady) return
 
     const ok = await submit(
       numericAmount,
       provider,
       selectedProvider.needsPhone ? phone.trim() : undefined,
-      selectedProvider.needsPhone ? undefined : details.trim(),
+      undefined,
     )
     if (ok) {
       setAmount('')
       setPhone('')
-      setDetails('')
     }
   }
 
   const canSubmit =
     !!Number(amount) &&
     Number(amount) > 0 &&
-    (selectedProvider.needsPhone ? !!phone.trim() : !!details.trim())
+    (selectedProvider.needsPhone ? !!phone.trim() : stripeReady)
 
   if (loading) {
     return (
@@ -114,17 +137,29 @@ export function PayoutsScreen({ onBack }: PayoutsScreenProps) {
           <Wallet size={26} color='#FFD600' />
           <Text style={styles.balanceLabel}>{t('payouts.balance_available', 'Available balance')}</Text>
           <Text style={styles.balanceAmount}>{formatCAD(balance?.availableCad ?? 0)}</Text>
+          <Text style={styles.balanceXaf}>
+            ≈ {formatXAF(convertCadToXaf(balance?.availableCad ?? 0))}
+          </Text>
         </View>
 
         {lastResult && (
           <View
             style={[
               styles.resultBanner,
-              { backgroundColor: lastResult.status === 'COMPLETED' ? '#e8faf0' : '#fef2f2' },
+              {
+                backgroundColor:
+                  lastResult.status === 'COMPLETED'
+                    ? '#e8faf0'
+                    : lastResult.status === 'PENDING'
+                      ? '#fffbeb'
+                      : '#fef2f2',
+              },
             ]}
           >
             {lastResult.status === 'COMPLETED' ? (
               <CheckCircle2 size={18} color={Colors.primary} />
+            ) : lastResult.status === 'PENDING' ? (
+              <Clock size={18} color={Colors.warning} />
             ) : (
               <XCircle size={18} color={Colors.destructive} />
             )}
@@ -133,9 +168,15 @@ export function PayoutsScreen({ onBack }: PayoutsScreenProps) {
                 ? t('payouts.success_message', 'Payout of {{amount}} sent successfully', {
                     amount: formatCAD(lastResult.amountCad),
                   })
-                : t('payouts.failure_message', 'Payout failed: {{reason}}', {
-                    reason: lastResult.failureReason ?? '',
-                  })}
+                : lastResult.status === 'PENDING'
+                  ? t(
+                      'payouts.pending_message',
+                      'Withdrawal request of {{amount}} submitted and pending processing',
+                      { amount: formatCAD(lastResult.amountCad) },
+                    )
+                  : t('payouts.failure_message', 'Payout failed: {{reason}}', {
+                      reason: lastResult.failureReason ?? '',
+                    })}
             </Text>
           </View>
         )}
@@ -150,6 +191,11 @@ export function PayoutsScreen({ onBack }: PayoutsScreenProps) {
             keyboardType='decimal-pad'
             style={styles.input}
           />
+          {selectedProvider.needsPhone && Number(amount) > 0 ? (
+            <Text style={styles.xafHint}>
+              ≈ {formatXAF(convertCadToXaf(Number(amount)))}
+            </Text>
+          ) : null}
 
           <Text style={[styles.sectionLabel, { marginTop: Spacing[4] }]}>
             {t('payouts.provider_label', 'Choose a withdrawal method')}
@@ -188,24 +234,55 @@ export function PayoutsScreen({ onBack }: PayoutsScreenProps) {
                 style={styles.input}
               />
             </>
-          ) : (
-            <>
-              <Text style={[styles.sectionLabel, { marginTop: Spacing[4] }]}>
-                {t('payouts.details_label', 'Bank details')}
-              </Text>
-              <TextInput
-                value={details}
-                onChangeText={setDetails}
-                placeholder={t(
-                  'payouts.details_placeholder',
-                  'Account holder name, IBAN/account number, bank',
+          ) : stripeReady ? (
+            <View style={styles.stripeConnectedBox}>
+              <CheckCircle2 size={18} color={Colors.primary} />
+              <Text style={styles.stripeConnectedText}>
+                {t(
+                  'payouts.stripe_connected',
+                  'Stripe bank account connected — automatic payouts enabled.',
                 )}
-                placeholderTextColor='#9ca3af'
-                multiline
-                numberOfLines={3}
-                style={[styles.input, styles.textArea]}
-              />
-            </>
+              </Text>
+            </View>
+          ) : (
+            <View style={styles.stripeConnectCard}>
+              <Text style={styles.stripeConnectTitle}>
+                {stripeStatus?.connected
+                  ? t('payouts.stripe_incomplete_title', 'Finish your Stripe setup')
+                  : t('payouts.stripe_connect_title', 'Connect your bank account')}
+              </Text>
+              <Text style={styles.stripeConnectDesc}>
+                {t(
+                  'payouts.stripe_connect_desc',
+                  'Link your bank account once via Stripe to receive automatic withdrawals with no manual approval.',
+                )}
+              </Text>
+              <TouchableOpacity
+                style={styles.stripeConnectBtn}
+                onPress={connectStripe}
+                disabled={connectingStripe}
+                activeOpacity={0.85}
+              >
+                {connectingStripe ? (
+                  <ActivityIndicator size='small' color={Colors.white} />
+                ) : (
+                  <>
+                    <ExternalLink size={16} color={Colors.white} />
+                    <Text style={styles.stripeConnectBtnText}>
+                      {stripeStatus?.connected
+                        ? t('payouts.stripe_continue_btn', 'Continue Stripe setup')
+                        : t('payouts.stripe_connect_btn', 'Connect with Stripe')}
+                    </Text>
+                  </>
+                )}
+              </TouchableOpacity>
+              <TouchableOpacity style={styles.refreshLink} onPress={refresh} activeOpacity={0.7}>
+                <RefreshCw size={13} color={Colors.mutedForeground} />
+                <Text style={styles.refreshLinkText}>
+                  {t('payouts.stripe_refresh_status', 'Refresh status')}
+                </Text>
+              </TouchableOpacity>
+            </View>
           )}
 
           <PrimaryButton
@@ -234,7 +311,7 @@ export function PayoutsScreen({ onBack }: PayoutsScreenProps) {
                 {payout.status === 'FAILED' && payout.failureReason && (
                   <Text style={styles.historyFailureReason}>{payout.failureReason}</Text>
                 )}
-                {payout.status === 'COMPLETED' && payout.reference && (
+                {(payout.status === 'COMPLETED' || payout.status === 'PENDING') && payout.reference && (
                   <Text style={styles.historyReference}>{payout.reference}</Text>
                 )}
               </View>
@@ -275,6 +352,8 @@ const styles = StyleSheet.create({
   },
   balanceLabel: { fontSize: FontSize.base, color: 'rgba(255,255,255,0.8)', marginTop: Spacing[2] },
   balanceAmount: { fontSize: FontSize['3xl'], fontWeight: FontWeight.bold, color: Colors.white },
+  balanceXaf: { fontSize: FontSize.sm, color: 'rgba(255,255,255,0.7)', marginTop: 2 },
+  xafHint: { fontSize: FontSize.xs, color: Colors.primary, fontWeight: FontWeight.semibold, marginTop: Spacing[1] },
   resultBanner: {
     flexDirection: 'row',
     alignItems: 'flex-start',
@@ -301,7 +380,6 @@ const styles = StyleSheet.create({
     fontSize: FontSize.md,
     color: Colors.foreground,
   },
-  textArea: { textAlignVertical: 'top', minHeight: 80 },
   providerGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing[2] },
   providerChip: {
     flexDirection: 'row',
@@ -316,6 +394,67 @@ const styles = StyleSheet.create({
   providerChipActive: { backgroundColor: Colors.primary, borderColor: Colors.primary },
   providerLabel: { fontSize: FontSize.sm, color: Colors.foreground, fontWeight: FontWeight.medium },
   providerLabelActive: { color: Colors.white, fontWeight: FontWeight.bold },
+  stripeConnectedBox: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Spacing[2],
+    backgroundColor: '#e8faf0',
+    borderRadius: Radius.xl,
+    padding: Spacing[3],
+    marginTop: Spacing[4],
+  },
+  stripeConnectedText: {
+    flex: 1,
+    fontSize: FontSize.sm,
+    color: Colors.foreground,
+    fontWeight: FontWeight.medium,
+  },
+  stripeConnectCard: {
+    backgroundColor: '#f8fafc',
+    borderWidth: 1,
+    borderColor: '#e2e8f0',
+    borderRadius: Radius.xl,
+    padding: Spacing[4],
+    marginTop: Spacing[4],
+    gap: Spacing[2],
+  },
+  stripeConnectTitle: {
+    fontSize: FontSize.base,
+    fontWeight: FontWeight.bold,
+    color: Colors.foreground,
+  },
+  stripeConnectDesc: {
+    fontSize: FontSize.sm,
+    color: Colors.mutedForeground,
+    lineHeight: FontSize.sm * 1.45,
+  },
+  stripeConnectBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: Spacing[2],
+    backgroundColor: '#635BFF',
+    borderRadius: Radius.xl,
+    paddingVertical: Spacing[3],
+    paddingHorizontal: Spacing[4],
+    marginTop: Spacing[1],
+  },
+  stripeConnectBtnText: {
+    color: Colors.white,
+    fontSize: FontSize.sm,
+    fontWeight: FontWeight.bold,
+  },
+  refreshLink: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 6,
+    paddingTop: Spacing[1],
+  },
+  refreshLinkText: {
+    fontSize: FontSize.xs,
+    color: Colors.mutedForeground,
+  },
   sectionTitleStandalone: {
     fontSize: FontSize.lg,
     fontWeight: FontWeight.bold,
