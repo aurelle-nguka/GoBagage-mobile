@@ -3,6 +3,8 @@ import type {
   BalanceResponse,
   PayoutDTO,
   RequestPayoutRequest,
+  StripeConnectStatus,
+  StripeOnboardingResponse,
 } from '../types/payout.types';
 
 export async function getBalance(): Promise<BalanceResponse> {
@@ -17,5 +19,15 @@ export async function requestPayout(data: RequestPayoutRequest): Promise<PayoutD
 
 export async function getMyPayouts(): Promise<PayoutDTO[]> {
   const response = await apiClient.get<PayoutDTO[]>('/payouts');
+  return response.data;
+}
+
+export async function getStripeConnectStatus(): Promise<StripeConnectStatus> {
+  const response = await apiClient.get<StripeConnectStatus>('/payouts/stripe/status');
+  return response.data;
+}
+
+export async function createStripeOnboardingLink(country = 'CA'): Promise<StripeOnboardingResponse> {
+  const response = await apiClient.post<StripeOnboardingResponse>('/payouts/stripe/onboard', { country });
   return response.data;
 }

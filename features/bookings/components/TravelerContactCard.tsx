@@ -9,6 +9,7 @@ interface TravelerContactCardProps {
   rating: number
   reviewCount: number
   verified: boolean
+  canContact?: boolean
   onChat: () => void
   onCall: () => void
 }
@@ -19,6 +20,7 @@ export function TravelerContactCard({
   rating,
   reviewCount,
   verified,
+  canContact = true,
   onChat,
   onCall,
 }: TravelerContactCardProps) {
@@ -45,22 +47,24 @@ export function TravelerContactCard({
           </Text>
         </View>
 
-        <View style={styles.actions}>
-          <TouchableOpacity
-            style={styles.chatButton}
-            onPress={onChat}
-            activeOpacity={0.8}
-          >
-            <MessageCircle size={18} color={Colors.primary} />
-          </TouchableOpacity>
-          <TouchableOpacity
-            style={styles.callButton}
-            onPress={onCall}
-            activeOpacity={0.8}
-          >
-            <Phone size={18} color={Colors.secondary} />
-          </TouchableOpacity>
-        </View>
+        {canContact ? (
+          <View style={styles.actions}>
+            <TouchableOpacity
+              style={styles.chatButton}
+              onPress={onChat}
+              activeOpacity={0.8}
+            >
+              <MessageCircle size={18} color={Colors.primary} />
+            </TouchableOpacity>
+            <TouchableOpacity
+              style={styles.callButton}
+              onPress={onCall}
+              activeOpacity={0.8}
+            >
+              <Phone size={18} color={Colors.secondary} />
+            </TouchableOpacity>
+          </View>
+        ) : null}
       </View>
     </View>
   )
